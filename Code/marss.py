@@ -319,10 +319,12 @@ def extraitDeMarkdown(texte, fichier):
             # res = re.sub(r'[#*`~\-–^=<>+|/:]', '', res)  # FIX-053 laisser tiret
             res = re.sub(r'[#*`~–^=<>+|/:]', '', res)
             # Remove enumerations
-            res = re.sub(r'[0-9#]*\.', '', res)
+            # res = re.sub(r'[0-9#]*\.', '', res)
+            res = re.sub(r'[0-9#]*', '', res)  # FIX-060 laisser le point
             # ADDITIONS
             # Remove HYPERLINK
-            res = re.sub(r"\[(.+)\]\(.+\)", '', res)
+            # res = re.sub(r"\[(.+)\]\(.+\)", '', res)
+            res = re.sub(r"\[(.+)\]\(.+\)", r"\1", res)  # ne garder que le label : BUG-059
             # Remove BOLD
             res = re.sub(r"/\*\*(.*?)\*\*/", '', res)
             # Remove ITALIC

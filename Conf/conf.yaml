@@ -38,3 +38,6 @@ familles:
   ECO:
     titre: "écosystème de développement"
     description: "l'univers dans lequel les praticiens évoluent"
+  ET:
+    titre: "étude de solution applicative"
+    description: "arbitrer les choix, préparer le terrain pour les développements"

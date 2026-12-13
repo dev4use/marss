@@ -2,6 +2,13 @@
 
 Suivi des changements de version par classement antéchronologique.
 
+## ST-2 - ...
+
+### Correctifs
+
+1. **contenu** : pour la présentation des extraits : conservation du libellé d'un hyperlien (BUG-059)
+1. contenu : pour la présentation des extraits : conservation d'un point en fin de phrase ou ailleurs (BUG-060)
+
 ## ST-2.0.1 - 2026-12-13
 
 ### Correctifs
