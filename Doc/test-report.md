@@ -1,13 +1,13 @@
 # Test Report
 
-**Generated**: 2026-12-13 13:54:06
+**Generated**: 2026-12-13 16:07:11
 
 ## Summary
 - **Total Tests**: 38
 - **Passed**: 38
 - **Failed**: 0
 - **Skipped**: 0
-- **Total Duration**: 3.12s
+- **Total Duration**: 3.13s
 
 ## Test Results
 
@@ -69,7 +69,7 @@
 
 #### [PASS] Scenario: récupérer la configuration avec erreur de format
 - **Status**: PASSED
-- **Duration**: 0.01s
+- **Duration**: 0.02s
 
 
 **Steps:**
@@ -126,7 +126,7 @@
 
 1. [PASS] **Given** le contenu n'a que du markdown (0.00s)
 
-2. [PASS] **When** Je Récupère Les Fichiers (0.00s)
+2. [PASS] **When** Je Récupère Les Fichiers (0.01s)
 
 3. [PASS] **Then** Je Recois La Liste Des Fichiers Markdown Exclusivement (0.00s)
 
@@ -142,7 +142,7 @@
 
 1. [PASS] **Given** le contenu a des fichiers au nom identique (0.00s)
 
-2. [PASS] **When** Je Récupère Les Fichiers avec doublon (0.00s)
+2. [PASS] **When** Je Récupère Les Fichiers avec doublon (0.01s)
 
 3. [PASS] **Then** j'ai une alerte concernant les doublons (0.00s)
 
@@ -158,7 +158,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** la liste des markdowns propre est prête (0.00s)
+1. [PASS] **Given** la liste des markdowns propre est prête (0.01s)
 
 2. [PASS] **When** je demande cette liste en lien html avec catégorie (0.00s)
 
@@ -246,7 +246,7 @@
 
 1. [PASS] **Given** la page d'accueil est en configuration (0.01s)
 
-2. [PASS] **When** je souhaite récupérer le contenu html de la page d'accueil (0.07s)
+2. [PASS] **When** je souhaite récupérer le contenu html de la page d'accueil (0.08s)
 
 3. [PASS] **Then** j'ai le lien accueil actif (0.00s)
 
@@ -276,7 +276,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** le menu de page est en configuration (0.00s)
+1. [PASS] **Given** le menu de page est en configuration (0.01s)
 
 2. [PASS] **When** je souhaite récupérer le contenu html d'une page forçant le plan de page (0.00s)
 
@@ -303,14 +303,14 @@
 
 #### [PASS] Scenario: afficher le menu du site
 - **Status**: PASSED
-- **Duration**: 0.02s
+- **Duration**: 0.03s
 
 
 **Steps:**
 
 1. [PASS] **Given** la liste de libellé url (0.00s)
 
-2. [PASS] **When** je demande le menu des pages (0.00s)
+2. [PASS] **When** je demande le menu des pages (0.01s)
 
 3. [PASS] **Then** j'ai une liste par catégorie (0.01s)
 
@@ -622,7 +622,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** le répertoire destination est connu (0.00s)
+1. [PASS] **Given** le répertoire destination est connu (0.01s)
 
 2. [PASS] **Given** le répertoire de destination n'est pas vide (0.00s)
 
