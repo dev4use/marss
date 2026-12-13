@@ -35,3 +35,6 @@ familles:
   DEV:
     titre: "développement logiciel"
     description: "Une pensée particulière pour le code source."
+  ECO:
+    titre: "écosystème de développement"
+    description: "l'univers dans lequel les praticiens évoluent"

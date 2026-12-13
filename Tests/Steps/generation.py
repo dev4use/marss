@@ -2,6 +2,7 @@ import pytest  # pour fixture
 from pytest_bdd import given, when, then, parsers
 from Code.marss import * # mauvaise pratique
 import os
+import subprocess
 from pathlib import Path
 import pprint
 from bs4 import BeautifulSoup
@@ -169,10 +170,16 @@ def liens_md_en_contenu(echanges):
 def contenu_pour_extrait(echanges, type_de_post):
     if  type_de_post == "un contenu après h1 vide":
         echanges["contenu"] = "# titre\n## titre 2\ntexte"
+        echanges["fichier"] = "h1-sans-paragraphe.md"
+    elif  type_de_post == "un contenu sans h1":
+        echanges["contenu"] = "## titre 2\ntexte"
+        echanges["fichier"] = "h1-absent.md"
     elif  type_de_post == "un contenu sans h2":
         echanges["contenu"] = "# titre\ntexte"
+        echanges["fichier"] = "h2-absent.md"
     elif  type_de_post == "un contenu avec balises":
         echanges["contenu"] = "# titre\ncontenu avec [README du projet MARSS](https://github.com/dev4use/marss) balises \n## titre 2"
+        echanges["fichier"] = "h1-h2-balises.md"
         # impossible avec """..."
     else:
         print("manque le contenu")
@@ -222,7 +229,8 @@ def dataset_doublons_recuperer(echanges):
 
 @when("je génère l'extrait du post")
 def generer_extrait(echanges):
-    echanges["resultat"] = extraitDeMarkdown(echanges["contenu"])
+    echanges["resultat"] = extraitDeMarkdown(echanges["contenu"],
+                                             echanges["fichier"])
     print("OBTIENT:", echanges["resultat"])
 
  # CONTENU then
@@ -671,7 +679,9 @@ def prerequis():
 
 @when("je lance la génération du site")
 def generer():
-    os.system(f"python Code/ >/dev/null 2>&1 &")
+    # system is deprecated
+    # os.system(f"python Code/ >/dev/null 2>&1 &")  # adhérence à la conf, port 8001
+    subprocess.call(f"python Code/ >/dev/null 2>&1 &", shell=True)
     time.sleep(1)  # obligatoire 
 
 @then("le site est accessible en serveur de debug")
@@ -749,10 +759,12 @@ def liste_de_liens(echanges, index):
 
 @then(parsers.parse("j'ai ce résultat {affichage}"))
 def affichage_liens_suivant_precedent(echanges, affichage):
-    if affichage != "aucun":
+    if affichage != "aucun lien":
         assert  echanges["html"] ==  affichage
     else:
-        assert  echanges["html"] == ""
+        # assert  echanges["html"] == ""  # FIX-058
+        assert  "min" in echanges["html"]  # comptage
+        assert  "|" not in echanges["html"]  # lien
 
 @when("j'affiche les posts de la catégorie")
 def affichage_posts_categorie(echanges):

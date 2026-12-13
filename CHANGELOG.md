@@ -2,6 +2,18 @@
 
 Suivi des changements de version par classement antéchronologique.
 
+## ST-2.0.1 - 2026-12-13
+
+### Correctifs
+
+1. **site** : optimisation du html pour respecter les conventions et accélérer l'affichage (BUG-054)
+1. **code** : amélioration du retour d'erreur console pour la génération d'extraits (BUG-055)
+1. code : pour la génération d'extraits : disparition de l'erreur fatale en absence de H1 (BUG-056)
+1. code : pour la génération d'extraits : amélioration du retour d'erreur pour absence de H2 (BUG-057)
+1. **contenu** : pour la présentation des extraits : conservation des tirets (BUG-053)
+1. **navigation** : pour un seul post en rubrique : temps de lecture (BUG-058)
+1. navigation : pour un seul post en rubrique: date de mise à jour (BUG-045)
+
 ## ST-2.0.0 - 2026-09-26
 
 ### Ajouts

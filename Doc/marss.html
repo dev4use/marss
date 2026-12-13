@@ -49,83 +49,142 @@ el.replaceWith(d);
 <section>
 <h2 class="section-title" id="header-functions">Functions</h2>
 <dl>
-<dt id="marss.recupererCmdLine"><code class="name flex">
-<span>def <span class="ident">recupererCmdLine</span></span>(<span>myConf=None)</span>
+<dt id="marss.afficherInfosPost"><code class="name flex">
+<span>def <span class="ident">afficherInfosPost</span></span>(<span>precedent, suivant, modif, mots, temps)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def recupererCmdLine(myConf=None):  # pragma: no cover
-    &#34;&#34;&#34;recuperer les arguments en console
+<pre><code class="python">def afficherInfosPost(precedent, suivant, modif, mots, temps):
+    &#34;&#34;&#34;afficher des informations liees au post
 
-    configuration yaml
-    plus tard : serveur en fond, up et down ?
+    - lien precedent suivant
+    - date de modification et temps de lecture (bientôt)
     &#34;&#34;&#34;
-    parser = argparse.ArgumentParser()  # sys.argv[1:]
-    parser.add_argument(&#34;-V&#34;, &#34;--version&#34;, help=&#34;version&#34;, action=&#34;store_true&#34;)
-    parser.add_argument(&#34;-C&#34;, &#34;--configuration&#34;, help=&#34;path de configuration&#34;)
-    args = parser.parse_args()
-
-    if args.version:
-        print(&#34;MARSS : gardez vos idées sur terre&#34;)  # en plus de __version__
-    if args.configuration:  # FIX long args
-        print(&#34;emplacement specifique de la configuration : &#34; + args.configuration)
-        if os.path.isfile(args.configuration) is True:
-            print(&#34;configuration bien trouvee&#34;)
-            myConf = args.configuration  # CONF en argument
-        else:
-            print(&#34;--- configuration non trouvee ---&#34;)
-            exit(1)
-    return myConf</code></pre>
-</details>
-<div class="desc"><p>recuperer les arguments en console</p>
-<p>configuration yaml
-plus tard : serveur en fond, up et down ?</p></div>
-</dd>
-<dt id="marss.recupererTouteLaConf"><code class="name flex">
-<span>def <span class="ident">recupererTouteLaConf</span></span>(<span>myConf)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def recupererTouteLaConf(myConf):
-    &#34;&#34;&#34;point de depart de tout, recuperer la conf
-
-    - portabilite de la configuration avec fichier deporte
-    - mis en global pour la lib
-    - en profite pour supprimer le fichier de log à cette etape
-    &#34;&#34;&#34;
-    extension = str(myConf).lower().endswith((&#39;.yml&#39;, &#39;.yaml&#39;))
-    fichier = Path(myConf).is_file()
-    # fichier = True
-    print(&#34;le chemin du fichier de configuration est:&#34;, myConf)
-    print(&#34;la ressource a la bonne extension:&#34;, extension)
-    print(&#34;la ressource est bien un fichier:&#34;, fichier)
-    if extension and fichier:  # and contenu
-        with open(myConf) as f:
-            try:
-                global conf
-                conf = yaml.load(f, Loader=yaml.FullLoader)
-                with contextlib.suppress(FileNotFoundError):
-                    os.remove(conf[&#39;logs&#39;])
-                return conf
-            except Exception as e:
-                print(&#39;erreur fichier mal formate&#39;)
-                print(e)
-                exit(2)
+    html = &#34;&#34;
+    if &#39;url&#39; in precedent:
+        html += f&#34;&lt; &lt;a href=\&#34;{precedent[&#39;url&#39;]}\&#34;&gt;{precedent[&#39;label&#39;]}&lt;/a&gt; |&#34;
+    if &#39;url&#39; not in precedent and &#39;url&#39; not in suivant:
+        html += modif + &#34; - &#34; + temps + &#34; (&#34; + str(mots) + &#34; mots) &#34;  # FIX-058 mots et temps, FIX-045 date
     else:
-        print(&#39;erreur fichier de configuration&#39;)
-        exit(1)</code></pre>
+        html += &#34; &#34; + modif + &#34; - &#34; + temps + &#34; (&#34; + str(mots) + &#34; mots) &#34;
+    if &#39;url&#39; in suivant:
+        html += f&#34;| &lt;a href=\&#34;{suivant[&#39;url&#39;]}\&#34;&gt;{suivant[&#39;label&#39;]}&lt;/a&gt; &gt;&#34;
+    return html</code></pre>
 </details>
-<div class="desc"><p>point de depart de tout, recuperer la conf</p>
+<div class="desc"><p>afficher des informations liees au post</p>
 <ul>
-<li>portabilite de la configuration avec fichier deporte</li>
-<li>mis en global pour la lib</li>
-<li>en profite pour supprimer le fichier de log à cette etape</li>
+<li>lien precedent suivant</li>
+<li>date de modification et temps de lecture (bientôt)</li>
+</ul></div>
+</dd>
+<dt id="marss.afficherLiensFooter"><code class="name flex">
+<span>def <span class="ident">afficherLiensFooter</span></span>(<span>liens, vousEtesIci)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def afficherLiensFooter(liens, vousEtesIci):
+    &#34;&#34;&#34;liste a plat de liens legaux et autres
+
+    - beaucoup (trop ?) de duplication de code
+    - le retour peut etre null, sans lien
+    - style : ul class = postFooter /  li class active si post en cours
+    &#34;&#34;&#34;
+    inFooter = conf[&#39;footerLiens&#39;]
+    menu = &#39;&#39;
+    for k, v in liens.items():
+        if k == inFooter:  # EVOL footer
+            menu += &#39;&lt;ul class=&#34;postFooter&#34;&gt;\n&#39;
+            for e in v:
+                if vousEtesIci == e[&#39;url&#39;]:
+                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34; class=&#34;active&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
+                else:
+                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
+            menu += &#39;&lt;/ul&gt;\n&#39;
+    return menu</code></pre>
+</details>
+<div class="desc"><p>liste a plat de liens legaux et autres</p>
+<ul>
+<li>beaucoup (trop ?) de duplication de code</li>
+<li>le retour peut etre null, sans lien</li>
+<li>style : ul class = postFooter /
+li class active si post en cours</li>
+</ul></div>
+</dd>
+<dt id="marss.afficherMenu"><code class="name flex">
+<span>def <span class="ident">afficherMenu</span></span>(<span>liens, vousEtesIci)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def afficherMenu(liens, vousEtesIci):  # FIX-023
+    &#34;&#34;&#34;menu html de plan de site
+
+    - liste au format ul/li de l&#39;ensemble des pages
+    - style : ul class = postCategorie / span title / li class active si post en cours
+    - EVOL : deportee dans une fonction dediee un peu dupliquee
+    &#34;&#34;&#34;
+    inFooter = conf[&#39;footerLiens&#39;]
+    menu = &#39;&#39;
+    for k, v in liens.items():
+        if k != inFooter:  # EVOL footer
+            nombrePostsCategorie = str(len(v))
+            menu += &#39;&lt;ul class=&#34;postCategorie&#34; id=&#39; + k + &#39;&gt;&#39;
+            menu += &#39;&lt;span title=&#39; + k + &#39;&gt;&#39;
+            menu += &#39;&lt;a class=&#34;diff&#34; href=&#34;&#39; + k + &#39;.html&#34;&gt;&#39; + k + &#39;&lt;/a&gt; (&#39; + nombrePostsCategorie + &#39;)&lt;/span&gt;\n&#39;
+            for e in v:
+                if vousEtesIci == e[&#39;url&#39;]:
+                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34; class=&#34;active&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
+                else:
+                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
+            menu += &#39;&lt;/ul&gt;\n&#39;
+    return menu</code></pre>
+</details>
+<div class="desc"><p>menu html de plan de site</p>
+<ul>
+<li>liste au format ul/li de l'ensemble des pages</li>
+<li>style : ul class = postCategorie / span title / li class active si post en cours</li>
+<li>EVOL : deportee dans une fonction dediee un peu dupliquee</li>
+</ul></div>
+</dd>
+<dt id="marss.afficherPostsDeCategorie"><code class="name flex">
+<span>def <span class="ident">afficherPostsDeCategorie</span></span>(<span>liens, referentiel)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def afficherPostsDeCategorie(liens, referentiel):
+    &#34;&#34;&#34;afficher les posts par catégorie
+
+    - fonction de type integration : appelle d&#39;autres fonctions
+    &#34;&#34;&#34;
+    menu = &#39;&#39;
+    menu += &#39;&lt;ol class=&#34;&#34;&gt;\n&#39;
+    for e in liens:
+        menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34; class=&#34;&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&#39;
+
+        mdFile = helper_fichierCorrespondance(referentiel, e[&#39;url&#39;])
+        # Path bien recupere : can only concatenate str (not &#34;PosixPath&#34;) to str
+        mdText = lireLeMarkdown(mdFile)
+        mdExtract = extraitDeMarkdown(mdText, mdFile)  # repercussion BUG-056
+        menu += &#39; &#39; + mdExtract
+
+        menu += &#39;&lt;/li&gt;\n&#39;
+    menu += &#39;&lt;/ol&gt;\n&#39;
+    return menu</code></pre>
+</details>
+<div class="desc"><p>afficher les posts par catégorie</p>
+<ul>
+<li>fonction de type integration : appelle d'autres fonctions</li>
 </ul></div>
 </dd>
 <dt id="marss.aideLoggerFichier"><code class="name flex">
@@ -158,33 +217,163 @@ plus tard : serveur en fond, up et down ?</p></div>
 <li>refentiels logges en mode "pretty"</li>
 </ul></div>
 </dd>
-<dt id="marss.listerFichiersExtensionRepertoire"><code class="name flex">
-<span>def <span class="ident">listerFichiersExtensionRepertoire</span></span>(<span>)</span>
+<dt id="marss.ajouterEtTransformerEnHtml"><code class="name flex">
+<span>def <span class="ident">ajouterEtTransformerEnHtml</span></span>(<span>infos, md_text, title, famille, menu, footer, typeDePage, menuVisible=False)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def listerFichiersExtensionRepertoire():
-    &#34;&#34;&#34;recuperer la liste des fichiers .md
+<pre><code class="python">def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typeDePage, menuVisible=False):
+    &#34;&#34;&#34;sortie html enrichie
 
-    - aurait pu etre moins generique
-    - nom plus metier DDD : recupererListeMarkup
-    - entrants : fichiers d&#39;un repertoire
-    - sortants : [ Path(&#39;/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md&#39;), ...]
+    - en plus du contenu, ajout du titre et des menus page et site
     &#34;&#34;&#34;
-    inPath = conf[&#39;inputPath&#39;]
-    inExt = conf[&#39;inputExtension&#39;]
-    myList = sorted(Path(inPath).glob(&#39;**/*&#39; + inExt))  # FIX-0005
-    return myList</code></pre>
+    # FIX-023 - typeDePage apportera support pour multiple template
+    # AM-002 + pouvoir forcer desactiver (comme en accueil)
+    version = conf[&#39;version&#39;]
+    if menuVisible:
+        menuVisible = &#34;&#34;
+    else:
+        menuVisible = conf[&#39;menuVisible&#39;]
+    statusSite = &#34;&#34;
+    statusPage = &#34;&#34;
+    if menuVisible == &#34;site&#34;:
+        statusSite = &#34;checked&#34;
+    elif menuVisible == &#34;page&#34;:
+        statusPage = &#34;checked&#34;
+    else:
+        pass
+
+    # pourrait etre realisé à part, et ici, assemblage
+    md = markdown.Markdown(extensions=[&#39;toc&#39;, &#39;fenced_code&#39;, &#39;tables&#39;,
+                                       &#39;footnotes&#39;, &#39;pymdownx.tilde&#39;,
+                                       &#39;pymdownx.tasklist&#39;])  # Majuscule obligee FIX-0012
+    content = md.convert(md_text)
+    toc = md.toc  # anticipation externalisation
+
+    html = &#39;&lt;!DOCTYPE html&gt;&#39;
+    html += &#39;&lt;html lang=&#34;fr&#34;&gt;&lt;head&gt;&lt;title&gt;&#39; + title + &#39;&lt;/title&gt;&#39;
+    html += &#39;&lt;meta http-equiv=&#34;Content-type&#34; content=&#34;text/html;&#39;
+    html += &#39;charset=utf-8&#34; /&gt;&#39;
+    html += &#39;&lt;link rel=&#34;stylesheet&#34; href=&#34;/assets/style.css&#34; media=&#34;all&#34;&gt;&#39;
+    html += &#39;&lt;/head&gt;&lt;body class=&#34;markdown-body&#34;&gt;\n&#39;  # EVOL-css-markdown class=&#34;markdown-body&#34;
+
+    if typeDePage == &#34;home&#34;:
+        html += &#39;&lt;a href=&#34;./&#34; class=&#34;active&#34;&gt;accueil&lt;/a&gt;&#39;  # AM-001  header
+    elif famille == conf[&#39;footerLiens&#39;] or typeDePage == &#34;categorie&#34;:  # exclure categorie footer
+        html += &#39;&lt;a href=&#34;./&#34; class=&#34;&#34;&gt;accueil&lt;/a&gt;&#39;
+    else:
+        html += &#39;&lt;a href=&#34;./&#34;&gt;accueil&lt;/a&gt; &gt; &lt;a class=&#34;diff&#34; href=&#34;&#39; + famille + &#39;.html&#34;&gt;&#39; + famille + &#39;&lt;/a&gt;&#39;
+        # EVOL-lien-categorie
+        # EVOL-page-categorie &#34;categorie&#34; lien comme home,
+        # contenu : title_conf, presentation_conf, liens : 1 rubrique, liens avec saut de ligne
+
+    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;men&#34; name=&#34;menu&#34;&#39;
+    html += f&#39; value=&#34;site&#34; class=&#34;cache&#34; {statusSite}&gt;&#39;  # AM-002
+    html += &#39;&lt;label for=&#34;men&#34;&gt;Menu du site&lt;/label&gt;&#39;
+
+    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;tdm&#34; name=&#34;menu&#34;&#39;
+    html += f&#39; value=&#34;page&#34; class=&#34;cache&#34; {statusPage}&gt;&#39;  # AM-002
+    html += &#39;&lt;label for=&#34;tdm&#34;&gt;Menu de la page&lt;/label&gt;&#39;
+
+    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;rien&#34; name=&#34;menu&#34;&#39;
+    html += &#39; value=&#34;fermer&#34; class=&#34;cache&#34;&gt;&#39;
+    html += &#39;&lt;label for=&#34;rien&#34;&gt;(FERMER MENU)&lt;/label&gt;\n&#39;  # header
+
+    html += &#39;&lt;div class=&#34;menu&#34;&gt;&#39; + menu + &#39;&lt;/div&gt;&lt;/header&gt;\n&#39;  # nav
+    # html += toc + &#39;\n&lt;article&gt;&#39; + content + &#39;&lt;/article&gt;\n&#39;
+    html += toc + &#39;\n&lt;article&gt;&#39;
+    if typeDePage == &#34;post&#34; and famille != conf[&#39;footerLiens&#39;]:
+        html += infos
+    html += content
+    if typeDePage == &#34;post&#34; and famille != conf[&#39;footerLiens&#39;]:
+        html += infos
+    html += &#39;&lt;/article&gt;\n&#39;
+    html += &#39;&lt;footer&gt;&lt;/footer&gt;&#39; \
+            &#39;&lt;div id=&#34;finish&#34;&gt;&lt;p class=&#34;infos&#34;&gt;généré depuis &#39; \
+            &#39;&lt;a href=&#34;https://github.com/dev4use/marss&#34; class=&#34;trademark&#34;&gt;Marss &#39; \
+            f&#39;{version}&lt;/a&gt; &lt;/p&gt;&#39;
+    # html += &#39; #  BOF fonction imbriquee
+    html += footer + &#39;&lt;/div&gt;&#39;  # TODO: liens FOOTER conf
+    html += &#39;&lt;/body&gt;&lt;/html&gt;&#39;  # FIX-0004
+    return html</code></pre>
 </details>
-<div class="desc"><p>recuperer la liste des fichiers .md</p>
+<div class="desc"><p>sortie html enrichie</p>
 <ul>
-<li>aurait pu etre moins generique</li>
-<li>nom plus metier DDD : recupererListeMarkup</li>
-<li>entrants : fichiers d'un repertoire</li>
-<li>sortants : [ Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md'), &hellip;]</li>
+<li>en plus du contenu, ajout du titre et des menus page et site</li>
+</ul></div>
+</dd>
+<dt id="marss.creerFichierHtml"><code class="name flex">
+<span>def <span class="ident">creerFichierHtml</span></span>(<span>fileName, html, post=True)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def creerFichierHtml(fileName, html, post=True):  # AM-
+    &#34;&#34;&#34;ecriture des fichiers html
+
+    - TODO: REMANIER filename est fourni par autre source
+    - TODO: ENLEVER inputExtension, outputExtension
+    &#34;&#34;&#34;
+    outPath = conf[&#39;outputPath&#39;]
+    inExt = conf[&#39;inputExtension&#39;]  # inutile en generation index
+    outExt = conf[&#39;outputExtension&#39;]  # inutile en generation index
+    fOutput = outPath + str(fileName)  # FIX Linux
+    if post:
+        fOutput = fOutput.replace(inExt, outExt)  # pas en generation index
+    print(&#39;creation de &#39;, fOutput)  # pour info en console
+    z = open(fOutput, &#34;w&#34;)
+    z.write(html)
+    z.close()</code></pre>
+</details>
+<div class="desc"><p>ecriture des fichiers html</p>
+<ul>
+<li>TODO: REMANIER filename est fourni par autre source</li>
+<li>TODO: ENLEVER inputExtension, outputExtension</li>
+</ul></div>
+</dd>
+<dt id="marss.creerLiensMenu"><code class="name flex">
+<span>def <span class="ident">creerLiensMenu</span></span>(<span>referentiel)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def creerLiensMenu(referentiel):
+    &#34;&#34;&#34;sortie de liste de dict par group
+
+    - entrants : [(&#39;BUG&#39;, &#39;040 nom categorie dans lien post&#39;,
+     &#39;BUG-040-nom-categorie-dans-lien-post.html&#39;,
+      Path(&#39;/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md&#39;)), (&#39;EB&#39;, ...)]
+    - sortants : {&#39;BUG&#39;: [{&#39;label&#39;: &#39;040 nom categorie dans lien post&#39;,
+     &#39;url&#39;: &#39;BUG-040-nom-categorie-dans-lien-post.html&#39;}, ... ], &#39;EB&#39;: [...]}
+    &#34;&#34;&#34;
+    result = {}
+    for key, group in groupby(referentiel, lambda x: x[0]):
+        liens = []
+        for element in group:  # sur d&#39;y etre
+            descriptif = {}
+            descriptif[&#39;label&#39;] = element[1]
+            # TODO: enlever 1er mot en uppercase ici ou avant
+            descriptif[&#39;url&#39;] = element[2]
+            liens.append(descriptif)  # element[1]
+            # en meme temps, gerer le contenu de l&#39;extrait md ? NON
+            # rester referentiel
+        result[key] = liens  # &#39;test&#39;
+    return result</code></pre>
+</details>
+<div class="desc"><p>sortie de liste de dict par group</p>
+<ul>
+<li>entrants : [('BUG', '040 nom categorie dans lien post',
+'BUG-040-nom-categorie-dans-lien-post.html',
+Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md')), ('EB', &hellip;)]</li>
+<li>sortants : {'BUG': [{'label': '040 nom categorie dans lien post',
+'url': 'BUG-040-nom-categorie-dans-lien-post.html'}, &hellip; ], 'EB': [&hellip;]}</li>
 </ul></div>
 </dd>
 <dt id="marss.creerReferentielPagesLiens"><code class="name flex">
@@ -269,118 +458,123 @@ plus tard : serveur en fond, up et down ?</p></div>
 Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md')), ('EB', &hellip;)]</li>
 </ul></div>
 </dd>
-<dt id="marss.creerLiensMenu"><code class="name flex">
-<span>def <span class="ident">creerLiensMenu</span></span>(<span>referentiel)</span>
+<dt id="marss.dateMiseAjour"><code class="name flex">
+<span>def <span class="ident">dateMiseAjour</span></span>(<span>pathFichier)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def creerLiensMenu(referentiel):
-    &#34;&#34;&#34;sortie de liste de dict par group
+<pre><code class="python">def dateMiseAjour(pathFichier):
+    &#34;&#34;&#34;date de mise a jour du fichier markdown
 
-    - entrants : [(&#39;BUG&#39;, &#39;040 nom categorie dans lien post&#39;,
-     &#39;BUG-040-nom-categorie-dans-lien-post.html&#39;,
-      Path(&#39;/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md&#39;)), (&#39;EB&#39;, ...)]
-    - sortants : {&#39;BUG&#39;: [{&#39;label&#39;: &#39;040 nom categorie dans lien post&#39;,
-     &#39;url&#39;: &#39;BUG-040-nom-categorie-dans-lien-post.html&#39;}, ... ], &#39;EB&#39;: [...]}
+    - entrant : chemin PathLib du fichier markdown
+    - sortant : date formattee
     &#34;&#34;&#34;
-    result = {}
-    for key, group in groupby(referentiel, lambda x: x[0]):
-        liens = []
-        for element in group:  # sur d&#39;y etre
-            descriptif = {}
-            descriptif[&#39;label&#39;] = element[1]
-            # TODO: enlever 1er mot en uppercase ici ou avant
-            descriptif[&#39;url&#39;] = element[2]
-            liens.append(descriptif)  # element[1]
-            # en meme temps, gerer le contenu de l&#39;extrait md ? NON
-            # rester referentiel
-        result[key] = liens  # &#39;test&#39;
-    return result</code></pre>
+    maj = pathFichier.stat().st_mtime
+    maj = datetime.fromtimestamp(maj).strftime(&#34;%Y-%m-%d&#34;)
+    return maj</code></pre>
 </details>
-<div class="desc"><p>sortie de liste de dict par group</p>
+<div class="desc"><p>date de mise a jour du fichier markdown</p>
 <ul>
-<li>entrants : [('BUG', '040 nom categorie dans lien post',
-'BUG-040-nom-categorie-dans-lien-post.html',
-Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md')), ('EB', &hellip;)]</li>
-<li>sortants : {'BUG': [{'label': '040 nom categorie dans lien post',
-'url': 'BUG-040-nom-categorie-dans-lien-post.html'}, &hellip; ], 'EB': [&hellip;]}</li>
+<li>entrant : chemin PathLib du fichier markdown</li>
+<li>sortant : date formattee</li>
 </ul></div>
 </dd>
-<dt id="marss.afficherMenu"><code class="name flex">
-<span>def <span class="ident">afficherMenu</span></span>(<span>liens, vousEtesIci)</span>
+<dt id="marss.deplacerDossierMedia"><code class="name flex">
+<span>def <span class="ident">deplacerDossierMedia</span></span>(<span>)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def afficherMenu(liens, vousEtesIci):  # FIX-023
-    &#34;&#34;&#34;menu html de plan de site
-
-    - liste au format ul/li de l&#39;ensemble des pages
-    - style : ul class = postCategorie / span title / li class active si post en cours
-    - EVOL : deportee dasn une fonction dediee un peu dupliquee
+<pre><code class="python">def deplacerDossierMedia():
+    &#34;&#34;&#34;recuperation des images
     &#34;&#34;&#34;
-    inFooter = conf[&#39;footerLiens&#39;]
-    menu = &#39;&#39;
-    for k, v in liens.items():
-        if k != inFooter:  # EVOL footer
-            nombrePostsCategorie = str(len(v))
-            menu += &#39;&lt;ul class=&#34;postCategorie&#34; id=&#39; + k + &#39;&gt;&#39;
-            menu += &#39;&lt;span title=&#39; + k + &#39;&gt;&#39;
-            menu += &#39;&lt;a class=&#34;diff&#34; href=&#34;&#39; + k + &#39;.html&#34;&gt;&#39; + k + &#39;&lt;/a&gt; (&#39; + nombrePostsCategorie + &#39;)&lt;/span&gt;\n&#39;
-            for e in v:
-                if vousEtesIci == e[&#39;url&#39;]:
-                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34; class=&#34;active&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
-                else:
-                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
-            menu += &#39;&lt;/ul&gt;\n&#39;
-    return menu</code></pre>
+    destination = os.path.join(conf[&#39;outputPath&#39;], &#34;Media&#34;)
+    source = os.path.join(conf[&#39;inputPath&#39;], &#39;../Media&#39;)
+    elements = os.listdir(source)
+    print(&#34;Media pris ici:&#34;, source, &#34;\nAvec fichiers:&#34;, elements)
+    shutil.copytree(source, destination)</code></pre>
 </details>
-<div class="desc"><p>menu html de plan de site</p>
-<ul>
-<li>liste au format ul/li de l'ensemble des pages</li>
-<li>style : ul class = postCategorie / span title / li class active si post en cours</li>
-<li>EVOL : deportee dasn une fonction dediee un peu dupliquee</li>
-</ul></div>
+<div class="desc"><p>recuperation des images</p></div>
 </dd>
-<dt id="marss.afficherLiensFooter"><code class="name flex">
-<span>def <span class="ident">afficherLiensFooter</span></span>(<span>liens, vousEtesIci)</span>
+<dt id="marss.extraitDeMarkdown"><code class="name flex">
+<span>def <span class="ident">extraitDeMarkdown</span></span>(<span>texte, fichier)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def afficherLiensFooter(liens, vousEtesIci):
-    &#34;&#34;&#34;liste a plat de liens legaux et autres
+<pre><code class="python">def extraitDeMarkdown(texte, fichier):
+    &#34;&#34;&#34;recuperation d&#39;un extrait du chapo sous h1
 
-    - beaucoup (trop ?) de duplication de code
-    - le retour peut etre null, sans lien
-    - style : ul class = postFooter /  li class active si post en cours
+    - prérequis : h1, h2, contenu sous h1
+    - entrant : texte markdown, fichier initial (pour traçabilité du rapport d&#39;erreur)
+    - sortant : texte avec [...] si tronque, rien si pas de h2
+    - à savoir : est utilisé par une autre fonction
     &#34;&#34;&#34;
-    inFooter = conf[&#39;footerLiens&#39;]
-    menu = &#39;&#39;
-    for k, v in liens.items():
-        if k == inFooter:  # EVOL footer
-            menu += &#39;&lt;ul class=&#34;postFooter&#34;&gt;\n&#39;
-            for e in v:
-                if vousEtesIci == e[&#39;url&#39;]:
-                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34; class=&#34;active&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
-                else:
-                    menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&lt;/li&gt;\n&#39;
-            menu += &#39;&lt;/ul&gt;\n&#39;
-    return menu</code></pre>
+    res = texte.splitlines()
+    # print(&#34;Tableau initial:&#34;, res)
+    res = list(filter(None, res))
+    # print(&#34;Tableau nettoye:&#34;, res)
+    start = [i for i, s in enumerate(res) if s.startswith(&#39;# &#39;)]
+
+    # assert len(start) == 1, f&#34;manque le titre de niveau 1 # dans {fichier}&#34;
+    if len(start) == 0:
+        print(f&#34;--- pas de H1 dans le post {fichier}&#34;)
+        res = &#34;&#34;
+        # BUG-056 inversion de l&#39;assertion mise avant + message d&#39;erreur + nom de fichier
+    else:  # BUG-057 conditionner au prelier controle
+        debut = int(start[0])
+        stop = [i for i, s in enumerate(res) if s.startswith(&#39;## &#39;)]
+        if len(stop) == 0:
+            print(f&#34;--- pas de H2 dans le post {fichier}&#34;)  # BUG-055, BUG-057
+            res = &#34;&#34;
+        else:
+            fin = int(stop[0])
+            assert len(stop) &gt;= 1
+            debut += 1
+            res = res[debut:fin]
+            # print(&#34;Tableau cible:&#34;, res)
+            res = &#34; &#34;.join(res)
+            # print(&#34;Contenu cible:&#34;, res)
+            # res = textwrap.fill(res, width=120, max_lines=1, drop_whitespace=False)
+
+            # nettoyer (duplication de code avec compter mots)
+            # Remove images
+            res = re.sub(r&#39;!\[[^\]]*\]\([^)]*\)&#39;, &#39;&#39;, res)
+            # Remove HTML tags
+            res = re.sub(r&#39;&lt;/?[^&gt;]*&gt;&#39;, &#39;&#39;, res)
+            # Remove special characters
+            # res = re.sub(r&#39;[#*`~\-–^=&lt;&gt;+|/:]&#39;, &#39;&#39;, res)  # FIX-053 laisser tiret
+            res = re.sub(r&#39;[#*`~–^=&lt;&gt;+|/:]&#39;, &#39;&#39;, res)
+            # Remove enumerations
+            res = re.sub(r&#39;[0-9#]*\.&#39;, &#39;&#39;, res)
+            # ADDITIONS
+            # Remove HYPERLINK
+            res = re.sub(r&#34;\[(.+)\]\(.+\)&#34;, &#39;&#39;, res)
+            # Remove BOLD
+            res = re.sub(r&#34;/\*\*(.*?)\*\*/&#34;, &#39;&#39;, res)
+            # Remove ITALIC
+            res = re.sub(r&#34;/\*(.*?)\*/&#34;, &#39;&#39;, res)
+            res = re.sub(r&#34;/\_(.*?)\_/&#34;, &#39;&#39;, res)
+            # Remove Strikethrough
+            res = re.sub(r&#34;/\~\~(.*?)\~\~/&#34;, &#39;&#39;, res)
+
+            res = textwrap.shorten(res, width=120, placeholder=&#34; [...]&#34;)
+
+    return res</code></pre>
 </details>
-<div class="desc"><p>liste a plat de liens legaux et autres</p>
+<div class="desc"><p>recuperation d'un extrait du chapo sous h1</p>
 <ul>
-<li>beaucoup (trop ?) de duplication de code</li>
-<li>le retour peut etre null, sans lien</li>
-<li>style : ul class = postFooter /
-li class active si post en cours</li>
+<li>prérequis : h1, h2, contenu sous h1</li>
+<li>entrant : texte markdown, fichier initial (pour traçabilité du rapport d'erreur)</li>
+<li>sortant : texte avec [&hellip;] si tronque, rien si pas de h2</li>
+<li>à savoir : est utilisé par une autre fonction</li>
 </ul></div>
 </dd>
 <dt id="marss.helper_fichierCorrespondance"><code class="name flex">
@@ -418,6 +612,94 @@ li class active si post en cours</li>
 PosixPath('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-post.md')</li>
 </ul></div>
 </dd>
+<dt id="marss.lancerServeurDebug"><code class="name flex">
+<span>def <span class="ident">lancerServeurDebug</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def lancerServeurDebug():  # pragma: no cover
+    &#34;&#34;&#34;lancement du serveur de debug
+
+    - ouverture optionnelle (par conf) du navigateur
+    &#34;&#34;&#34;
+    outPath = conf[&#39;outputPath&#39;]
+    # host = conf[&#39;host&#39;]
+    port = conf[&#39;port&#39;]
+    browser = conf[&#39;openBrowser&#39;]
+    server_address = (&#34;&#34;, port)
+    url = f&#34;127.0.0.1:{port}&#34;
+
+    server = http.server.HTTPServer
+    handler = http.server.CGIHTTPRequestHandler
+
+    web_dir = outPath
+    os.chdir(web_dir)
+    handler.cgi_directories = [&#34;./&#34;]
+    print(&#34;Serveur actif sur le port :&#34;, port)
+
+    httpd = server(server_address, handler)
+    if browser:
+        webbrowser.open(url)
+    httpd.serve_forever()</code></pre>
+</details>
+<div class="desc"><p>lancement du serveur de debug</p>
+<ul>
+<li>ouverture optionnelle (par conf) du navigateur</li>
+</ul></div>
+</dd>
+<dt id="marss.liensPrecedentSuivant"><code class="name flex">
+<span>def <span class="ident">liensPrecedentSuivant</span></span>(<span>courant='', liste='')</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def liensPrecedentSuivant(courant=&#34;&#34;, liste=&#34;&#34;):
+    &#34;&#34;&#34;presenter les liens de post : precedent suivant
+
+    - intercepter le contexte : post courant, categorie courante, type de page
+    - cibler le contexte : posts de la categorie
+    - sortie : dictionnaires vides ou avec clés url label pour precedent et suivant
+    &#34;&#34;&#34;
+    array = liste
+    place = [courant == i[&#39;url&#39;] for i in array].index(True)
+    size = len(array)
+    dernier = size-1
+    precedent = dict()
+    suivant = dict()
+    # precedent = &#34;...&#34;
+    # suivant = &#34;...&#34;
+    if size &gt;= 3:
+        precedent[&#39;url&#39;] = array[place-1][&#39;url&#39;]
+        precedent[&#39;label&#39;] = array[place-1][&#39;label&#39;]
+        if place != dernier:
+            suivant[&#39;url&#39;] = array[place+1][&#39;url&#39;]  # erreur si dernier
+            suivant[&#39;label&#39;] = array[place+1][&#39;label&#39;]
+        else:
+            suivant[&#39;url&#39;] = array[0][&#39;url&#39;]  # aller au premier
+            suivant[&#39;label&#39;] = array[0][&#39;label&#39;]
+    elif size == 2:
+        if place != dernier:
+            suivant[&#39;url&#39;] = array[place+1][&#39;url&#39;]  # erreur si dernier
+            suivant[&#39;label&#39;] = array[place+1][&#39;label&#39;]
+        else:
+            precedent[&#39;url&#39;] = array[place-1][&#39;url&#39;]
+            precedent[&#39;label&#39;] = array[place-1][&#39;label&#39;]
+    else:
+        pass
+    return precedent, suivant</code></pre>
+</details>
+<div class="desc"><p>presenter les liens de post : precedent suivant</p>
+<ul>
+<li>intercepter le contexte : post courant, categorie courante, type de page</li>
+<li>cibler le contexte : posts de la categorie</li>
+<li>sortie : dictionnaires vides ou avec clés url label pour precedent et suivant</li>
+</ul></div>
+</dd>
 <dt id="marss.lireLeMarkdown"><code class="name flex">
 <span>def <span class="ident">lireLeMarkdown</span></span>(<span>file)</span>
 </code></dt>
@@ -442,65 +724,178 @@ PosixPath('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-po
 <li>besoin du path reel vers md</li>
 </ul></div>
 </dd>
-<dt id="marss.extraitDeMarkdown"><code class="name flex">
-<span>def <span class="ident">extraitDeMarkdown</span></span>(<span>texte)</span>
+<dt id="marss.listerFichiersExtensionRepertoire"><code class="name flex">
+<span>def <span class="ident">listerFichiersExtensionRepertoire</span></span>(<span>)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def extraitDeMarkdown(texte):
-    &#34;&#34;&#34;recuperation d&#39;un extrait du chapo sous h1
+<pre><code class="python">def listerFichiersExtensionRepertoire():
+    &#34;&#34;&#34;recuperer la liste des fichiers .md
 
-    - prérequis : h1, h2, contenu sous h1
-    - entrant : texte markdown
-    - sortant : texte avec [...] si tronque, rien si pas de h2
+    - aurait pu etre moins generique
+    - nom plus metier DDD : recupererListeMarkup
+    - entrants : fichiers d&#39;un repertoire
+    - sortants : [ Path(&#39;/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md&#39;), ...]
+    &#34;&#34;&#34;
+    inPath = conf[&#39;inputPath&#39;]
+    inExt = conf[&#39;inputExtension&#39;]
+    myList = sorted(Path(inPath).glob(&#39;**/*&#39; + inExt))  # FIX-0005
+    return myList</code></pre>
+</details>
+<div class="desc"><p>recuperer la liste des fichiers .md</p>
+<ul>
+<li>aurait pu etre moins generique</li>
+<li>nom plus metier DDD : recupererListeMarkup</li>
+<li>entrants : fichiers d'un repertoire</li>
+<li>sortants : [ Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md'), &hellip;]</li>
+</ul></div>
+</dd>
+<dt id="marss.nombreDeMots"><code class="name flex">
+<span>def <span class="ident">nombreDeMots</span></span>(<span>text)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def nombreDeMots(text):
+    &#34;&#34;&#34;compter le nombre de mots, hors balises markdown
+
+    - depuis : https://github.com/gandreadis/markdown-word-count/blob/master/mwc/counter.py
     &#34;&#34;&#34;
 
-    res = texte.splitlines()
-    # print(&#34;Tableau initial:&#34;, res)
-    res = list(filter(None, res))
-    # print(&#34;Tableau nettoye:&#34;, res)
-    start = [i for i, s in enumerate(res) if s.startswith(&#39;# &#39;)]
-    debut = int(start[0])
-    assert len(start) == 1
-    stop = [i for i, s in enumerate(res) if s.startswith(&#39;## &#39;)]
-    if len(stop) == 0:
-        print(&#34;--- pas de H2 dans le post&#34;)
-        res = &#34;&#34;
-    else:
-        print(&#34;------ cas passant --------&#34;)
-        fin = int(stop[0])
-        assert len(stop) &gt;= 1
-        debut += 1
-        res = res[debut:fin]
-        # print(&#34;Tableau cible:&#34;, res)
-        res = &#34; &#34;.join(res)
-        # print(&#34;Contenu cible:&#34;, res)
-        # res = textwrap.fill(res, width=120, max_lines=1, drop_whitespace=False)
+    # Comments
+    text = re.sub(r&#39;&lt;!--(.*?)--&gt;&#39;, &#39;&#39;, text, flags=re.MULTILINE)
+    # Tabs to spaces
+    text = text.replace(&#39;\t&#39;, &#39;    &#39;)
+    # More than 1 space to 4 spaces
+    text = re.sub(r&#39;[ ]{2,}&#39;, &#39;    &#39;, text)
+    # Footnotes
+    text = re.sub(r&#39;^\[[^]]*\][^(].*&#39;, &#39;&#39;, text, flags=re.MULTILINE)
+    # Indented blocks of code
+    text = re.sub(r&#39;^( {4,}[^-*]).*&#39;, &#39;&#39;, text, flags=re.MULTILINE)
+    # Custom header IDs
+    text = re.sub(r&#39;{#.*}&#39;, &#39;&#39;, text)
+    # Replace newlines with spaces for uniform handling
+    text = text.replace(&#39;\n&#39;, &#39; &#39;)
+    # Remove images
+    text = re.sub(r&#39;!\[[^\]]*\]\([^)]*\)&#39;, &#39;&#39;, text)
+    # Remove HTML tags
+    text = re.sub(r&#39;&lt;/?[^&gt;]*&gt;&#39;, &#39;&#39;, text)
+    # Remove special characters
+    text = re.sub(r&#39;[#*`~\-–^=&lt;&gt;+|/:]&#39;, &#39;&#39;, text)
+    # Remove footnote references
+    text = re.sub(r&#39;\[[0-9]*\]&#39;, &#39;&#39;, text)
+    # Remove enumerations
+    text = re.sub(r&#39;[0-9#]*\.&#39;, &#39;&#39;, text)
 
-        # nettoyer (duplication de code avec compter mots)
-        # Remove images
-        res = re.sub(r&#39;!\[[^\]]*\]\([^)]*\)&#39;, &#39;&#39;, res)
-        # Remove HTML tags
-        res = re.sub(r&#39;&lt;/?[^&gt;]*&gt;&#39;, &#39;&#39;, res)
-        # Remove special characters
-        res = re.sub(r&#39;[#*`~\-–^=&lt;&gt;+|/:]&#39;, &#39;&#39;, res)
-        # Remove enumerations
-        res = re.sub(r&#39;[0-9#]*\.&#39;, &#39;&#39;, res)
-        # Remove HYPERLINK : missing
-        res = re.sub(r&#34;\[(.+)\]\(.+\)&#34;, &#39;&#39;, res)
+    resultat = len(text.split())
 
-        res = textwrap.shorten(res, width=120, placeholder=&#34; [...]&#34;)
-
-    return res</code></pre>
+    return resultat</code></pre>
 </details>
-<div class="desc"><p>recuperation d'un extrait du chapo sous h1</p>
+<div class="desc"><p>compter le nombre de mots, hors balises markdown</p>
 <ul>
-<li>prérequis : h1, h2, contenu sous h1</li>
-<li>entrant : texte markdown</li>
-<li>sortant : texte avec [&hellip;] si tronque, rien si pas de h2</li>
+<li>depuis : <a href="https://github.com/gandreadis/markdown-word-count/blob/master/mwc/counter.py">https://github.com/gandreadis/markdown-word-count/blob/master/mwc/counter.py</a></li>
+</ul></div>
+</dd>
+<dt id="marss.recreerDossierMediaDeplacerStyle"><code class="name flex">
+<span>def <span class="ident">recreerDossierMediaDeplacerStyle</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def recreerDossierMediaDeplacerStyle():
+    &#34;&#34;&#34;recuperation de la feuille de style
+    &#34;&#34;&#34;
+    outPath = conf[&#39;outputPath&#39;]
+    fichierCss = conf[&#39;style&#39;]  # TODO pouvoir en parser plusieurs ?
+    os.mkdir(outPath + &#39;assets&#39;)  # FIX Linux
+    shutil.copy(fichierCss, outPath + &#39;assets/style.css&#39;)  # TODO pas en dur</code></pre>
+</details>
+<div class="desc"><p>recuperation de la feuille de style</p></div>
+</dd>
+<dt id="marss.recupererCmdLine"><code class="name flex">
+<span>def <span class="ident">recupererCmdLine</span></span>(<span>myConf=None)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def recupererCmdLine(myConf=None):  # pragma: no cover
+    &#34;&#34;&#34;recuperer les arguments en console
+
+    configuration yaml
+    plus tard : serveur en fond, up et down ?
+    &#34;&#34;&#34;
+    parser = argparse.ArgumentParser()  # sys.argv[1:]
+    parser.add_argument(&#34;-V&#34;, &#34;--version&#34;, help=&#34;version&#34;, action=&#34;store_true&#34;)
+    parser.add_argument(&#34;-C&#34;, &#34;--configuration&#34;, help=&#34;path de configuration&#34;)
+    args = parser.parse_args()
+
+    if args.version:
+        print(&#34;MARSS : gardez vos idées sur terre&#34;)  # en plus de __version__
+    if args.configuration:  # FIX long args
+        print(&#34;emplacement specifique de la configuration : &#34; + args.configuration)
+        if os.path.isfile(args.configuration) is True:
+            print(&#34;configuration bien trouvee&#34;)
+            myConf = args.configuration  # CONF en argument
+        else:
+            print(&#34;--- configuration non trouvee ---&#34;)
+            exit(1)
+    return myConf</code></pre>
+</details>
+<div class="desc"><p>recuperer les arguments en console</p>
+<p>configuration yaml
+plus tard : serveur en fond, up et down ?</p></div>
+</dd>
+<dt id="marss.recupererTouteLaConf"><code class="name flex">
+<span>def <span class="ident">recupererTouteLaConf</span></span>(<span>myConf)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def recupererTouteLaConf(myConf):
+    &#34;&#34;&#34;point de depart de tout, recuperer la conf
+
+    - portabilite de la configuration avec fichier deporte
+    - mis en global pour la lib
+    - en profite pour supprimer le fichier de log à cette etape
+    &#34;&#34;&#34;
+    extension = str(myConf).lower().endswith((&#39;.yml&#39;, &#39;.yaml&#39;))
+    fichier = Path(myConf).is_file()
+    # fichier = True
+    print(&#34;le chemin du fichier de configuration est:&#34;, myConf)
+    print(&#34;la ressource a la bonne extension:&#34;, extension)
+    print(&#34;la ressource est bien un fichier:&#34;, fichier)
+    if extension and fichier:  # and contenu
+        with open(myConf) as f:
+            try:
+                global conf
+                conf = yaml.load(f, Loader=yaml.FullLoader)
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(conf[&#39;logs&#39;])
+                return conf
+            except Exception as e:
+                print(&#39;erreur fichier mal formate&#39;)
+                print(e)
+                exit(2)
+    else:
+        print(&#39;erreur fichier de configuration&#39;)
+        exit(1)</code></pre>
+</details>
+<div class="desc"><p>point de depart de tout, recuperer la conf</p>
+<ul>
+<li>portabilite de la configuration avec fichier deporte</li>
+<li>mis en global pour la lib</li>
+<li>en profite pour supprimer le fichier de log à cette etape</li>
 </ul></div>
 </dd>
 <dt id="marss.remplacerExtensionDansContenu"><code class="name flex">
@@ -564,334 +959,6 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <li>Dans WebSite, est "Media"</li>
 </ul></div>
 </dd>
-<dt id="marss.afficherPostsDeCategorie"><code class="name flex">
-<span>def <span class="ident">afficherPostsDeCategorie</span></span>(<span>liens, referentiel)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def afficherPostsDeCategorie(liens, referentiel):
-    &#34;&#34;&#34;afficher les posts par catégorie
-
-    - fonction de type integration : appelle d&#39;autres fonctions
-    &#34;&#34;&#34;
-    menu = &#39;&#39;
-    menu += &#39;&lt;ol class=&#34;&#34;&gt;\n&#39;
-    for e in liens:
-        menu += &#39;&lt;li&gt;&lt;a href=&#34;&#39; + e[&#39;url&#39;] + &#39;&#34; class=&#34;&#34;&gt;&#39; + e[&#39;label&#39;] + &#39;&lt;/a&gt;&#39;
-
-        mdFile = helper_fichierCorrespondance(referentiel, e[&#39;url&#39;])
-        # Path bien recupere : can only concatenate str (not &#34;PosixPath&#34;) to str
-        mdText = lireLeMarkdown(mdFile)
-        mdExtract = extraitDeMarkdown(mdText)
-        menu += &#39; &#39; + mdExtract
-
-        menu += &#39;&lt;/li&gt;\n&#39;
-    menu += &#39;&lt;/ol&gt;\n&#39;
-    return menu</code></pre>
-</details>
-<div class="desc"><p>afficher les posts par catégorie</p>
-<ul>
-<li>fonction de type integration : appelle d'autres fonctions</li>
-</ul></div>
-</dd>
-<dt id="marss.liensPrecedentSuivant"><code class="name flex">
-<span>def <span class="ident">liensPrecedentSuivant</span></span>(<span>courant='', liste='')</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def liensPrecedentSuivant(courant=&#34;&#34;, liste=&#34;&#34;):
-    &#34;&#34;&#34;presenter les liens de post : precedent suivant
-
-    - intercepter le contexte : post courant, categorie courante, type de page
-    - cibler le contexte : posts de la categorie
-    - sortie : dictionnaires vides ou avec clés url label pour precedent et suivant
-    &#34;&#34;&#34;
-    array = liste
-    place = [courant == i[&#39;url&#39;] for i in array].index(True)
-    size = len(array)
-    dernier = size-1
-    precedent = dict()
-    suivant = dict()
-    # precedent = &#34;...&#34;
-    # suivant = &#34;...&#34;
-    if size &gt;= 3:
-        precedent[&#39;url&#39;] = array[place-1][&#39;url&#39;]
-        precedent[&#39;label&#39;] = array[place-1][&#39;label&#39;]
-        if place != dernier:
-            suivant[&#39;url&#39;] = array[place+1][&#39;url&#39;]  # erreur si dernier
-            suivant[&#39;label&#39;] = array[place+1][&#39;label&#39;]
-        else:
-            suivant[&#39;url&#39;] = array[0][&#39;url&#39;]  # aller au premier
-            suivant[&#39;label&#39;] = array[0][&#39;label&#39;]
-    elif size == 2:
-        if place != dernier:
-            suivant[&#39;url&#39;] = array[place+1][&#39;url&#39;]  # erreur si dernier
-            suivant[&#39;label&#39;] = array[place+1][&#39;label&#39;]
-        else:
-            precedent[&#39;url&#39;] = array[place-1][&#39;url&#39;]
-            precedent[&#39;label&#39;] = array[place-1][&#39;label&#39;]
-    else:
-        pass
-    return precedent, suivant</code></pre>
-</details>
-<div class="desc"><p>presenter les liens de post : precedent suivant</p>
-<ul>
-<li>intercepter le contexte : post courant, categorie courante, type de page</li>
-<li>cibler le contexte : posts de la categorie</li>
-<li>sortie : dictionnaires vides ou avec clés url label pour precedent et suivant</li>
-</ul></div>
-</dd>
-<dt id="marss.dateMiseAjour"><code class="name flex">
-<span>def <span class="ident">dateMiseAjour</span></span>(<span>pathFichier)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def dateMiseAjour(pathFichier):
-    &#34;&#34;&#34;date de mise a jour du fichier markdown
-
-    - entrant : chemin PathLib du fichier markdown
-    - sortant : date formattee
-    &#34;&#34;&#34;
-    maj = pathFichier.stat().st_mtime
-    maj = datetime.fromtimestamp(maj).strftime(&#34;%Y-%m-%d&#34;)
-    return maj</code></pre>
-</details>
-<div class="desc"><p>date de mise a jour du fichier markdown</p>
-<ul>
-<li>entrant : chemin PathLib du fichier markdown</li>
-<li>sortant : date formattee</li>
-</ul></div>
-</dd>
-<dt id="marss.nombreDeMots"><code class="name flex">
-<span>def <span class="ident">nombreDeMots</span></span>(<span>text)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def nombreDeMots(text):
-    &#34;&#34;&#34;compter le nombre de mots, hors balises markdown
-
-    - depuis : https://github.com/gandreadis/markdown-word-count/blob/master/mwc/counter.py
-    &#34;&#34;&#34;
-
-    # Comments
-    text = re.sub(r&#39;&lt;!--(.*?)--&gt;&#39;, &#39;&#39;, text, flags=re.MULTILINE)
-    # Tabs to spaces
-    text = text.replace(&#39;\t&#39;, &#39;    &#39;)
-    # More than 1 space to 4 spaces
-    text = re.sub(r&#39;[ ]{2,}&#39;, &#39;    &#39;, text)
-    # Footnotes
-    text = re.sub(r&#39;^\[[^]]*\][^(].*&#39;, &#39;&#39;, text, flags=re.MULTILINE)
-    # Indented blocks of code
-    text = re.sub(r&#39;^( {4,}[^-*]).*&#39;, &#39;&#39;, text, flags=re.MULTILINE)
-    # Custom header IDs
-    text = re.sub(r&#39;{#.*}&#39;, &#39;&#39;, text)
-    # Replace newlines with spaces for uniform handling
-    text = text.replace(&#39;\n&#39;, &#39; &#39;)
-    # Remove images
-    text = re.sub(r&#39;!\[[^\]]*\]\([^)]*\)&#39;, &#39;&#39;, text)
-    # Remove HTML tags
-    text = re.sub(r&#39;&lt;/?[^&gt;]*&gt;&#39;, &#39;&#39;, text)
-    # Remove special characters
-    text = re.sub(r&#39;[#*`~\-–^=&lt;&gt;+|/:]&#39;, &#39;&#39;, text)
-    # Remove footnote references
-    text = re.sub(r&#39;\[[0-9]*\]&#39;, &#39;&#39;, text)
-    # Remove enumerations
-    text = re.sub(r&#39;[0-9#]*\.&#39;, &#39;&#39;, text)
-
-    resultat = len(text.split())
-
-    return resultat</code></pre>
-</details>
-<div class="desc"><p>compter le nombre de mots, hors balises markdown</p>
-<ul>
-<li>depuis : <a href="https://github.com/gandreadis/markdown-word-count/blob/master/mwc/counter.py">https://github.com/gandreadis/markdown-word-count/blob/master/mwc/counter.py</a></li>
-</ul></div>
-</dd>
-<dt id="marss.tempsDeLecture"><code class="name flex">
-<span>def <span class="ident">tempsDeLecture</span></span>(<span>totalDeMots)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def tempsDeLecture(totalDeMots):
-    &#34;&#34;&#34;estimer le temps de lecture
-
-    - entrant : nombre de mots en integer
-    - sortant : temps avec unite de temps
-    &#34;&#34;&#34;
-    motsParMinute = 200  # constante du secteur, inutile en conf (sauf pour test)
-    resultat = round(totalDeMots // motsParMinute)
-    return str(resultat) + &#34; min&#34;</code></pre>
-</details>
-<div class="desc"><p>estimer le temps de lecture</p>
-<ul>
-<li>entrant : nombre de mots en integer</li>
-<li>sortant : temps avec unite de temps</li>
-</ul></div>
-</dd>
-<dt id="marss.afficherInfosPost"><code class="name flex">
-<span>def <span class="ident">afficherInfosPost</span></span>(<span>precedent, suivant, modif, mots, temps)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def afficherInfosPost(precedent, suivant, modif, mots, temps):
-    &#34;&#34;&#34;afficher des informations liees au post
-
-    - lien precedent suivant
-    - date de modification et temps de lecture (bientôt)
-    &#34;&#34;&#34;
-    html = &#34;&#34;
-    if &#39;url&#39; in precedent:
-        html += f&#34;&lt; &lt;a href=\&#34;{precedent[&#39;url&#39;]}\&#34;&gt;{precedent[&#39;label&#39;]}&lt;/a&gt; |&#34;
-    if &#39;url&#39; not in precedent and &#39;url&#39; not in suivant:
-        html += &#34;&#34;
-    else:
-        html += &#34; &#34; + modif + &#34; - &#34; + temps + &#34; (&#34; + str(mots) + &#34; mots) &#34;
-    if &#39;url&#39; in suivant:
-        html += f&#34;| &lt;a href=\&#34;{suivant[&#39;url&#39;]}\&#34;&gt;{suivant[&#39;label&#39;]}&lt;/a&gt; &gt;&#34;
-    return html</code></pre>
-</details>
-<div class="desc"><p>afficher des informations liees au post</p>
-<ul>
-<li>lien precedent suivant</li>
-<li>date de modification et temps de lecture (bientôt)</li>
-</ul></div>
-</dd>
-<dt id="marss.ajouterEtTransformerEnHtml"><code class="name flex">
-<span>def <span class="ident">ajouterEtTransformerEnHtml</span></span>(<span>infos, md_text, title, famille, menu, footer, typeDePage, menuVisible=False)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typeDePage, menuVisible=False):
-    &#34;&#34;&#34;sortie html enrichie
-
-    - en plus du contenu, ajout du titre et des menus page et site
-    &#34;&#34;&#34;
-    # FIX-023 - typeDePage apportera support pour multiple template
-    # AM-002 + pouvoir forcer desactiver (comme en accueil)
-    version = conf[&#39;version&#39;]
-    if menuVisible:
-        menuVisible = &#34;&#34;
-    else:
-        menuVisible = conf[&#39;menuVisible&#39;]
-    statusSite = &#34;&#34;
-    statusPage = &#34;&#34;
-    if menuVisible == &#34;site&#34;:
-        statusSite = &#34;checked&#34;
-    elif menuVisible == &#34;page&#34;:
-        statusPage = &#34;checked&#34;
-    else:
-        pass
-
-    # pourrait etre realisé à part, et ici, assemblage
-    md = markdown.Markdown(extensions=[&#39;toc&#39;, &#39;fenced_code&#39;, &#39;tables&#39;,
-                                       &#39;footnotes&#39;, &#39;pymdownx.tilde&#39;,
-                                       &#39;pymdownx.tasklist&#39;])  # Majuscule obligee FIX-0012
-    content = md.convert(md_text)
-    toc = md.toc  # anticipation externalisation
-
-    html = &#39;&lt;html&gt;&lt;head&gt;&lt;title&gt;&#39; + title + &#39;&lt;/title&gt;&#39;
-    html += &#39;&lt;meta http-equiv=&#34;Content-type&#34; content=&#34;text/html;&#39;
-    html += &#39;charset=utf-8&#34; /&gt;&#39;
-    html += &#39;&lt;link rel=&#34;stylesheet&#34; href=&#34;/assets/style.css&#34; media=&#34;all&#34;&gt;&#39;
-    html += &#39;&lt;/head&gt;&lt;body class=&#34;markdown-body&#34;&gt;\n&#39;  # EVOL-css-markdown class=&#34;markdown-body&#34;
-
-    if typeDePage == &#34;home&#34;:
-        html += &#39;&lt;a href=&#34;./&#34; class=&#34;active&#34;&gt;accueil&lt;/a&gt;&#39;  # AM-001  header
-    elif famille == conf[&#39;footerLiens&#39;] or typeDePage == &#34;categorie&#34;:  # exclure categorie footer
-        html += &#39;&lt;a href=&#34;./&#34; class=&#34;&#34;&gt;accueil&lt;/a&gt;&#39;
-    else:
-        html += &#39;&lt;a href=&#34;./&#34;&gt;accueil&lt;/a&gt; &gt; &lt;a class=&#34;diff&#34; href=&#34;&#39; + famille + &#39;.html&#34;&gt;&#39; + famille + &#39;&lt;/a&gt;&#39;
-        # EVOL-lien-categorie
-        # EVOL-page-categorie &#34;categorie&#34; lien comme home,
-        # contenu : title_conf, presentation_conf, liens : 1 rubrique, liens avec saut de ligne
-
-    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;men&#34; name=&#34;menu&#34;&#39;
-    html += f&#39; value=&#34;site&#34; class=&#34;cache&#34; {statusSite}&gt;&#39;  # AM-002
-    html += &#39;&lt;label for=&#34;men&#34;&gt;Menu du site&lt;/label&gt;&#39;
-
-    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;tdm&#34; name=&#34;menu&#34;&#39;
-    html += f&#39; value=&#34;page&#34; class=&#34;cache&#34; {statusPage}&gt;&#39;  # AM-002
-    html += &#39;&lt;label for=&#34;tdm&#34;&gt;Menu de la page&lt;/label&gt;&#39;
-
-    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;rien&#34; name=&#34;menu&#34;&#39;
-    html += &#39; value=&#34;fermer&#34; class=&#34;cache&#34;&gt;&#39;
-    html += &#39;&lt;label for=&#34;rien&#34;&gt;(FERMER MENU)&lt;/label&gt;\n&#39;  # header
-
-    html += &#39;&lt;div class=&#34;menu&#34;&gt;&#39; + menu + &#39;&lt;/div&gt;&lt;/header&gt;\n&#39;  # nav
-    # html += toc + &#39;\n&lt;article&gt;&#39; + content + &#39;&lt;/article&gt;\n&#39;
-    html += toc + &#39;\n&lt;article&gt;&#39;
-    if typeDePage == &#34;post&#34; and famille != conf[&#39;footerLiens&#39;]:
-        html += infos
-    html += content
-    if typeDePage == &#34;post&#34; and famille != conf[&#39;footerLiens&#39;]:
-        html += infos
-    html += &#39;&lt;/article&gt;\n&#39;
-    html += &#39;&lt;footer&gt;&lt;/footer&gt;&#39; \
-            &#39;&lt;div id=&#34;finish&#34;&gt;&lt;p class=&#34;infos&#34;&gt;généré depuis &#39; \
-            &#39;&lt;a href=&#34;https://github.com/dev4use/marss&#34; class=&#34;trademark&#34;&gt;Marss &#39; \
-            f&#39;{version}&lt;/a&gt; &lt;/p&gt;&#39;
-    # html += &#39; #  BOF fonction imbriquee
-    html += footer + &#39;&lt;/div&gt;&#39;  # TODO: liens FOOTER conf
-    html += &#39;&lt;/body&gt;&lt;/html&gt;&#39;  # FIX-0004
-    return html</code></pre>
-</details>
-<div class="desc"><p>sortie html enrichie</p>
-<ul>
-<li>en plus du contenu, ajout du titre et des menus page et site</li>
-</ul></div>
-</dd>
-<dt id="marss.creerFichierHtml"><code class="name flex">
-<span>def <span class="ident">creerFichierHtml</span></span>(<span>fileName, html, post=True)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def creerFichierHtml(fileName, html, post=True):  # AM-
-    &#34;&#34;&#34;ecriture des fichiers html
-
-    - TODO: REMANIER filename est fourni par autre source
-    - TODO: ENLEVER inputExtension, outputExtension
-    &#34;&#34;&#34;
-    outPath = conf[&#39;outputPath&#39;]
-    inExt = conf[&#39;inputExtension&#39;]  # inutile en generation index
-    outExt = conf[&#39;outputExtension&#39;]  # inutile en generation index
-    fOutput = outPath + str(fileName)  # FIX Linux
-    if post:
-        fOutput = fOutput.replace(inExt, outExt)  # pas en generation index
-    print(&#39;creation de &#39;, fOutput)  # pour info en console
-    z = open(fOutput, &#34;w&#34;)
-    z.write(html)
-    z.close()</code></pre>
-</details>
-<div class="desc"><p>ecriture des fichiers html</p>
-<ul>
-<li>TODO: REMANIER filename est fourni par autre source</li>
-<li>TODO: ENLEVER inputExtension, outputExtension</li>
-</ul></div>
-</dd>
 <dt id="marss.supprimerFichiersDuRepertoireHtml"><code class="name flex">
 <span>def <span class="ident">supprimerFichiersDuRepertoireHtml</span></span>(<span>)</span>
 </code></dt>
@@ -923,79 +990,28 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <li>verifier faisabilite de la creation avant ?</li>
 </ul></div>
 </dd>
-<dt id="marss.recreerDossierMediaDeplacerStyle"><code class="name flex">
-<span>def <span class="ident">recreerDossierMediaDeplacerStyle</span></span>(<span>)</span>
+<dt id="marss.tempsDeLecture"><code class="name flex">
+<span>def <span class="ident">tempsDeLecture</span></span>(<span>totalDeMots)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def recreerDossierMediaDeplacerStyle():
-    &#34;&#34;&#34;recuperation de la feuille de style
+<pre><code class="python">def tempsDeLecture(totalDeMots):
+    &#34;&#34;&#34;estimer le temps de lecture
+
+    - entrant : nombre de mots en integer
+    - sortant : temps avec unite de temps
     &#34;&#34;&#34;
-    outPath = conf[&#39;outputPath&#39;]
-    fichierCss = conf[&#39;style&#39;]  # TODO pouvoir en parser plusieurs ?
-    os.mkdir(outPath + &#39;assets&#39;)  # FIX Linux
-    shutil.copy(fichierCss, outPath + &#39;assets/style.css&#39;)  # TODO pas en dur</code></pre>
+    motsParMinute = 200  # constante du secteur, inutile en conf (sauf pour test)
+    resultat = round(totalDeMots // motsParMinute)
+    return str(resultat) + &#34; min&#34;</code></pre>
 </details>
-<div class="desc"><p>recuperation de la feuille de style</p></div>
-</dd>
-<dt id="marss.deplacerDossierMedia"><code class="name flex">
-<span>def <span class="ident">deplacerDossierMedia</span></span>(<span>)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def deplacerDossierMedia():
-    &#34;&#34;&#34;recuperation des images
-    &#34;&#34;&#34;
-    destination = os.path.join(conf[&#39;outputPath&#39;], &#34;Media&#34;)
-    source = os.path.join(conf[&#39;inputPath&#39;], &#39;../Media&#39;)
-    elements = os.listdir(source)
-    print(&#34;Media pris ici:&#34;, source, &#34;\nAvec fichiers:&#34;, elements)
-    shutil.copytree(source, destination)</code></pre>
-</details>
-<div class="desc"><p>recuperation des images</p></div>
-</dd>
-<dt id="marss.lancerServeurDebug"><code class="name flex">
-<span>def <span class="ident">lancerServeurDebug</span></span>(<span>)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def lancerServeurDebug():  # pragma: no cover
-    &#34;&#34;&#34;lancement du serveur de debug
-
-    - ouverture optionnelle (par conf) du navigateur
-    &#34;&#34;&#34;
-    outPath = conf[&#39;outputPath&#39;]
-    # host = conf[&#39;host&#39;]
-    port = conf[&#39;port&#39;]
-    browser = conf[&#39;openBrowser&#39;]
-    server_address = (&#34;&#34;, port)
-    url = f&#34;127.0.0.1:{port}&#34;
-
-    server = http.server.HTTPServer
-    handler = http.server.CGIHTTPRequestHandler
-
-    web_dir = outPath
-    os.chdir(web_dir)
-    handler.cgi_directories = [&#34;./&#34;]
-    print(&#34;Serveur actif sur le port :&#34;, port)
-
-    httpd = server(server_address, handler)
-    if browser:
-        webbrowser.open(url)
-    httpd.serve_forever()</code></pre>
-</details>
-<div class="desc"><p>lancement du serveur de debug</p>
+<div class="desc"><p>estimer le temps de lecture</p>
 <ul>
-<li>ouverture optionnelle (par conf) du navigateur</li>
+<li>entrant : nombre de mots en integer</li>
+<li>sortant : temps avec unite de temps</li>
 </ul></div>
 </dd>
 </dl>
@@ -1010,31 +1026,31 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <ul id="index">
 <li><h3><a href="#header-functions">Functions</a></h3>
 <ul class="">
-<li><code><a title="marss.recupererCmdLine" href="#marss.recupererCmdLine">recupererCmdLine</a></code></li>
-<li><code><a title="marss.recupererTouteLaConf" href="#marss.recupererTouteLaConf">recupererTouteLaConf</a></code></li>
-<li><code><a title="marss.aideLoggerFichier" href="#marss.aideLoggerFichier">aideLoggerFichier</a></code></li>
-<li><code><a title="marss.listerFichiersExtensionRepertoire" href="#marss.listerFichiersExtensionRepertoire">listerFichiersExtensionRepertoire</a></code></li>
-<li><code><a title="marss.creerReferentielPagesLiens" href="#marss.creerReferentielPagesLiens">creerReferentielPagesLiens</a></code></li>
-<li><code><a title="marss.creerLiensMenu" href="#marss.creerLiensMenu">creerLiensMenu</a></code></li>
-<li><code><a title="marss.afficherMenu" href="#marss.afficherMenu">afficherMenu</a></code></li>
-<li><code><a title="marss.afficherLiensFooter" href="#marss.afficherLiensFooter">afficherLiensFooter</a></code></li>
-<li><code><a title="marss.helper_fichierCorrespondance" href="#marss.helper_fichierCorrespondance">helper_fichierCorrespondance</a></code></li>
-<li><code><a title="marss.lireLeMarkdown" href="#marss.lireLeMarkdown">lireLeMarkdown</a></code></li>
-<li><code><a title="marss.extraitDeMarkdown" href="#marss.extraitDeMarkdown">extraitDeMarkdown</a></code></li>
-<li><code><a title="marss.remplacerExtensionDansContenu" href="#marss.remplacerExtensionDansContenu">remplacerExtensionDansContenu</a></code></li>
-<li><code><a title="marss.remplacerPathMedia" href="#marss.remplacerPathMedia">remplacerPathMedia</a></code></li>
-<li><code><a title="marss.afficherPostsDeCategorie" href="#marss.afficherPostsDeCategorie">afficherPostsDeCategorie</a></code></li>
-<li><code><a title="marss.liensPrecedentSuivant" href="#marss.liensPrecedentSuivant">liensPrecedentSuivant</a></code></li>
-<li><code><a title="marss.dateMiseAjour" href="#marss.dateMiseAjour">dateMiseAjour</a></code></li>
-<li><code><a title="marss.nombreDeMots" href="#marss.nombreDeMots">nombreDeMots</a></code></li>
-<li><code><a title="marss.tempsDeLecture" href="#marss.tempsDeLecture">tempsDeLecture</a></code></li>
 <li><code><a title="marss.afficherInfosPost" href="#marss.afficherInfosPost">afficherInfosPost</a></code></li>
+<li><code><a title="marss.afficherLiensFooter" href="#marss.afficherLiensFooter">afficherLiensFooter</a></code></li>
+<li><code><a title="marss.afficherMenu" href="#marss.afficherMenu">afficherMenu</a></code></li>
+<li><code><a title="marss.afficherPostsDeCategorie" href="#marss.afficherPostsDeCategorie">afficherPostsDeCategorie</a></code></li>
+<li><code><a title="marss.aideLoggerFichier" href="#marss.aideLoggerFichier">aideLoggerFichier</a></code></li>
 <li><code><a title="marss.ajouterEtTransformerEnHtml" href="#marss.ajouterEtTransformerEnHtml">ajouterEtTransformerEnHtml</a></code></li>
 <li><code><a title="marss.creerFichierHtml" href="#marss.creerFichierHtml">creerFichierHtml</a></code></li>
-<li><code><a title="marss.supprimerFichiersDuRepertoireHtml" href="#marss.supprimerFichiersDuRepertoireHtml">supprimerFichiersDuRepertoireHtml</a></code></li>
-<li><code><a title="marss.recreerDossierMediaDeplacerStyle" href="#marss.recreerDossierMediaDeplacerStyle">recreerDossierMediaDeplacerStyle</a></code></li>
+<li><code><a title="marss.creerLiensMenu" href="#marss.creerLiensMenu">creerLiensMenu</a></code></li>
+<li><code><a title="marss.creerReferentielPagesLiens" href="#marss.creerReferentielPagesLiens">creerReferentielPagesLiens</a></code></li>
+<li><code><a title="marss.dateMiseAjour" href="#marss.dateMiseAjour">dateMiseAjour</a></code></li>
 <li><code><a title="marss.deplacerDossierMedia" href="#marss.deplacerDossierMedia">deplacerDossierMedia</a></code></li>
+<li><code><a title="marss.extraitDeMarkdown" href="#marss.extraitDeMarkdown">extraitDeMarkdown</a></code></li>
+<li><code><a title="marss.helper_fichierCorrespondance" href="#marss.helper_fichierCorrespondance">helper_fichierCorrespondance</a></code></li>
 <li><code><a title="marss.lancerServeurDebug" href="#marss.lancerServeurDebug">lancerServeurDebug</a></code></li>
+<li><code><a title="marss.liensPrecedentSuivant" href="#marss.liensPrecedentSuivant">liensPrecedentSuivant</a></code></li>
+<li><code><a title="marss.lireLeMarkdown" href="#marss.lireLeMarkdown">lireLeMarkdown</a></code></li>
+<li><code><a title="marss.listerFichiersExtensionRepertoire" href="#marss.listerFichiersExtensionRepertoire">listerFichiersExtensionRepertoire</a></code></li>
+<li><code><a title="marss.nombreDeMots" href="#marss.nombreDeMots">nombreDeMots</a></code></li>
+<li><code><a title="marss.recreerDossierMediaDeplacerStyle" href="#marss.recreerDossierMediaDeplacerStyle">recreerDossierMediaDeplacerStyle</a></code></li>
+<li><code><a title="marss.recupererCmdLine" href="#marss.recupererCmdLine">recupererCmdLine</a></code></li>
+<li><code><a title="marss.recupererTouteLaConf" href="#marss.recupererTouteLaConf">recupererTouteLaConf</a></code></li>
+<li><code><a title="marss.remplacerExtensionDansContenu" href="#marss.remplacerExtensionDansContenu">remplacerExtensionDansContenu</a></code></li>
+<li><code><a title="marss.remplacerPathMedia" href="#marss.remplacerPathMedia">remplacerPathMedia</a></code></li>
+<li><code><a title="marss.supprimerFichiersDuRepertoireHtml" href="#marss.supprimerFichiersDuRepertoireHtml">supprimerFichiersDuRepertoireHtml</a></code></li>
+<li><code><a title="marss.tempsDeLecture" href="#marss.tempsDeLecture">tempsDeLecture</a></code></li>
 </ul>
 </li>
 </ul>

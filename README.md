@@ -66,8 +66,8 @@ Pour lancer les analyses et rapports :
 ```
 # A la racine du repository
 
-pdoc --config sort_identifiers=False --force --html --output-dir Doc/ Code/marss.py \
-& pdoc --config sort_identifiers=False --force --output-dir=Doc/ Code/marss.py \
+pdoc --config sort_identifiers=True --force --html --output-dir Doc/ Code/marss.py \
+& pdoc --config sort_identifiers=True --force --output-dir=Doc/ Code/marss.py \
 & flake8 --max-line-length=121 --max-doc-length=99 --format=pylint --statistics --output-file=Doc/qualite-marss.txt Code/ \
 & pygount Code/marss.py --format=json | python -m json.tool > Doc/code-marss.json \
 & pygount Code/marss.py --format=summary --out=Doc/code-marss.txt \
@@ -101,4 +101,6 @@ Pour lancer les tests :
 
 python -m pytest Tests
 ```
-
+La couverture du code par les tests (mesure quantitative à prendre avec des pincettes) est :
+ - consultable par badge et [rapport markdown en doc](./Doc/coverage.md),
+ - analysable dans un fichier html de rapport de test qui [les points non couverts](./Tests/Report/coverage/index.html)

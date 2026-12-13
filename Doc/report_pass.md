@@ -1,13 +1,13 @@
 # Test Report (PASSED)
 
-**Generated**: 2026-05-13 16:30:42
+**Generated**: 2026-12-13 13:54:06
 
 ## Summary
-- **Total Tests**: 37
-- **Passed**: 37
+- **Total Tests**: 38
+- **Passed**: 38
 - **Failed**: 0
 - **Skipped**: 0
-- **Total Duration**: 3.14s
+- **Total Duration**: 3.12s
 
 ## Test Results
 
@@ -158,7 +158,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** la liste des markdowns propre est prête (0.01s)
+1. [PASS] **Given** la liste des markdowns propre est prête (0.00s)
 
 2. [PASS] **When** je demande cette liste en lien html avec catégorie (0.00s)
 
@@ -228,7 +228,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** la page d'accueil est en configuration (0.00s)
+1. [PASS] **Given** la page d'accueil est en configuration (0.01s)
 
 2. [PASS] **When** je souhaite récupérer le contenu de la page d'accueil (0.00s)
 
@@ -244,7 +244,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** la page d'accueil est en configuration (0.00s)
+1. [PASS] **Given** la page d'accueil est en configuration (0.01s)
 
 2. [PASS] **When** je souhaite récupérer le contenu html de la page d'accueil (0.07s)
 
@@ -474,7 +474,7 @@
 
 2. [PASS] **When** j'affiche le post premier (0.00s)
 
-3. [PASS] **Then** j'ai ce résultat aucun (0.00s)
+3. [PASS] **Then** j'ai ce résultat aucun lien (0.00s)
 
 
 
@@ -488,7 +488,7 @@
 
 1. [PASS] **Given** ma liste comporte 3 posts (0.00s)
 
-2. [PASS] **When** j'affiche les posts de la catégorie (0.00s)
+2. [PASS] **When** j'affiche les posts de la catégorie (0.01s)
 
 3. [PASS] **Then** j'ai mes liens pour chaque post (0.00s)
 
@@ -499,7 +499,23 @@
 
 #### [PASS] Scenario: gérer les cas anormaux d'extrait
 - **Status**: PASSED
-- **Duration**: 0.02s
+- **Duration**: 0.01s
+
+
+**Steps:**
+
+1. [PASS] **Given** mon post a un contenu sans h1 (0.00s)
+
+2. [PASS] **When** je génère l'extrait du post (0.00s)
+
+3. [PASS] **Then** j'ai un résultat vide (0.00s)
+
+
+
+
+#### [PASS] Scenario: gérer les cas anormaux d'extrait
+- **Status**: PASSED
+- **Duration**: 0.01s
 
 
 **Steps:**
@@ -606,7 +622,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** le répertoire destination est connu (0.01s)
+1. [PASS] **Given** le répertoire destination est connu (0.00s)
 
 2. [PASS] **Given** le répertoire de destination n'est pas vide (0.00s)
 
@@ -619,7 +635,7 @@
 
 #### [PASS] Scenario: disposer de tous les fichiers du site statique
 - **Status**: PASSED
-- **Duration**: 0.06s
+- **Duration**: 0.05s
 
 
 **Steps:**
@@ -656,7 +672,7 @@
 
 1. [PASS] **Given** le site est configuré et le contenu markdown est présent (0.00s)
 
-2. [PASS] **When** je lance la génération du site (1.00s)
+2. [PASS] **When** je lance la génération du site (1.01s)
 
 3. [PASS] **Then** le site est accessible en serveur de debug (1.03s)
 

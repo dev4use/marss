@@ -130,7 +130,7 @@ Feature: Générer le site statique
         @alternatif
         Examples: sortie html alternative
         | nombre | index   | affichage |
-        | 1      | premier  | aucun |
+        | 1      | premier  | aucun lien |
 
     @nominal
     Scenario: récupérer les infos du markdown
@@ -159,6 +159,7 @@ Feature: Générer le site statique
 
         Examples:
         |type de post| type de résultat |
+        | un contenu sans h1 | vide |
         | un contenu après h1 vide | vide |
         | un contenu sans h2 | vide |
         | un contenu avec balises | sans balises |

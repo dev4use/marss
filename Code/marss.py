@@ -275,55 +275,63 @@ def lireLeMarkdown(file):
     return md_text
 
 
-def extraitDeMarkdown(texte):
+def extraitDeMarkdown(texte, fichier):
     """recuperation d'un extrait du chapo sous h1
 
     - prérequis : h1, h2, contenu sous h1
-    - entrant : texte markdown
+    - entrant : texte markdown, fichier initial (pour traçabilité du rapport d'erreur)
     - sortant : texte avec [...] si tronque, rien si pas de h2
+    - à savoir : est utilisé par une autre fonction
     """
     res = texte.splitlines()
     # print("Tableau initial:", res)
     res = list(filter(None, res))
     # print("Tableau nettoye:", res)
     start = [i for i, s in enumerate(res) if s.startswith('# ')]
-    debut = int(start[0])
-    assert len(start) == 1
-    stop = [i for i, s in enumerate(res) if s.startswith('## ')]
-    if len(stop) == 0:
-        print("--- pas de H2 dans le post")
+
+    # assert len(start) == 1, f"manque le titre de niveau 1 # dans {fichier}"
+    if len(start) == 0:
+        print(f"--- pas de H1 dans le post {fichier}")
         res = ""
-    else:
-        fin = int(stop[0])
-        assert len(stop) >= 1
-        debut += 1
-        res = res[debut:fin]
-        # print("Tableau cible:", res)
-        res = " ".join(res)
-        # print("Contenu cible:", res)
-        # res = textwrap.fill(res, width=120, max_lines=1, drop_whitespace=False)
+        # BUG-056 inversion de l'assertion mise avant + message d'erreur + nom de fichier
+    else:  # BUG-057 conditionner au prelier controle
+        debut = int(start[0])
+        stop = [i for i, s in enumerate(res) if s.startswith('## ')]
+        if len(stop) == 0:
+            print(f"--- pas de H2 dans le post {fichier}")  # BUG-055, BUG-057
+            res = ""
+        else:
+            fin = int(stop[0])
+            assert len(stop) >= 1
+            debut += 1
+            res = res[debut:fin]
+            # print("Tableau cible:", res)
+            res = " ".join(res)
+            # print("Contenu cible:", res)
+            # res = textwrap.fill(res, width=120, max_lines=1, drop_whitespace=False)
 
-        # nettoyer (duplication de code avec compter mots)
-        # Remove images
-        res = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', res)
-        # Remove HTML tags
-        res = re.sub(r'</?[^>]*>', '', res)
-        # Remove special characters
-        res = re.sub(r'[#*`~\-–^=<>+|/:]', '', res)
-        # Remove enumerations
-        res = re.sub(r'[0-9#]*\.', '', res)
-        # ADDITIONS
-        # Remove HYPERLINK
-        res = re.sub(r"\[(.+)\]\(.+\)", '', res)
-        # Remove BOLD
-        res = re.sub(r"/\*\*(.*?)\*\*/", '', res)
-        # Remove ITALIC
-        res = re.sub(r"/\*(.*?)\*/", '', res)
-        res = re.sub(r"/\_(.*?)\_/", '', res)
-        # Remove Strikethrough
-        res = re.sub(r"/\~\~(.*?)\~\~/", '', res)
+            # nettoyer (duplication de code avec compter mots)
+            # Remove images
+            res = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', res)
+            # Remove HTML tags
+            res = re.sub(r'</?[^>]*>', '', res)
+            # Remove special characters
+            # res = re.sub(r'[#*`~\-–^=<>+|/:]', '', res)  # FIX-053 laisser tiret
+            res = re.sub(r'[#*`~–^=<>+|/:]', '', res)
+            # Remove enumerations
+            res = re.sub(r'[0-9#]*\.', '', res)
+            # ADDITIONS
+            # Remove HYPERLINK
+            res = re.sub(r"\[(.+)\]\(.+\)", '', res)
+            # Remove BOLD
+            res = re.sub(r"/\*\*(.*?)\*\*/", '', res)
+            # Remove ITALIC
+            res = re.sub(r"/\*(.*?)\*/", '', res)
+            res = re.sub(r"/\_(.*?)\_/", '', res)
+            # Remove Strikethrough
+            res = re.sub(r"/\~\~(.*?)\~\~/", '', res)
 
-        res = textwrap.shorten(res, width=120, placeholder=" [...]")
+            res = textwrap.shorten(res, width=120, placeholder=" [...]")
 
     return res
 
@@ -374,7 +382,7 @@ def afficherPostsDeCategorie(liens, referentiel):
         mdFile = helper_fichierCorrespondance(referentiel, e['url'])
         # Path bien recupere : can only concatenate str (not "PosixPath") to str
         mdText = lireLeMarkdown(mdFile)
-        mdExtract = extraitDeMarkdown(mdText)
+        mdExtract = extraitDeMarkdown(mdText, mdFile)  # repercussion BUG-056
         menu += ' ' + mdExtract
 
         menu += '</li>\n'
@@ -486,7 +494,7 @@ def afficherInfosPost(precedent, suivant, modif, mots, temps):
     if 'url' in precedent:
         html += f"< <a href=\"{precedent['url']}\">{precedent['label']}</a> |"
     if 'url' not in precedent and 'url' not in suivant:
-        html += ""
+        html += modif + " - " + temps + " (" + str(mots) + " mots) "  # FIX-058 mots et temps, FIX-045 date
     else:
         html += " " + modif + " - " + temps + " (" + str(mots) + " mots) "
     if 'url' in suivant:
@@ -522,7 +530,8 @@ def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typ
     content = md.convert(md_text)
     toc = md.toc  # anticipation externalisation
 
-    html = '<html><head><title>' + title + '</title>'
+    html = '<!DOCTYPE html>'
+    html += '<html lang="fr"><head><title>' + title + '</title>'
     html += '<meta http-equiv="Content-type" content="text/html;'
     html += 'charset=utf-8" />'
     html += '<link rel="stylesheet" href="/assets/style.css" media="all">'
