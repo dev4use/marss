@@ -234,9 +234,12 @@ li class active si post en cours</li>
     # AM-002 + pouvoir forcer desactiver (comme en accueil)
     version = conf[&#39;version&#39;]
     if menuVisible:
-        menuVisible = &#34;&#34;
+        menuVisible = &#34;&#34;  # aucun si pas en conf ?
     else:
-        menuVisible = conf[&#39;menuVisible&#39;]
+        try:  # EVOL: menu-par-categorie
+            menuVisible = conf[&#39;familles&#39;][famille][&#39;menuVisible&#39;]
+        except KeyError:
+            menuVisible = conf[&#39;menuVisible&#39;]  # niveau general seul avant
     statusSite = &#34;&#34;
     statusPage = &#34;&#34;
     if menuVisible == &#34;site&#34;:
@@ -553,10 +556,12 @@ Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md')), ('EB', &he
             # res = re.sub(r&#39;[#*`~\-–^=&lt;&gt;+|/:]&#39;, &#39;&#39;, res)  # FIX-053 laisser tiret
             res = re.sub(r&#39;[#*`~–^=&lt;&gt;+|/:]&#39;, &#39;&#39;, res)
             # Remove enumerations
-            res = re.sub(r&#39;[0-9#]*\.&#39;, &#39;&#39;, res)
+            # res = re.sub(r&#39;[0-9#]*\.&#39;, &#39;&#39;, res)
+            res = re.sub(r&#39;[0-9#]*&#39;, &#39;&#39;, res)  # FIX-060 laisser le point
             # ADDITIONS
             # Remove HYPERLINK
-            res = re.sub(r&#34;\[(.+)\]\(.+\)&#34;, &#39;&#39;, res)
+            # res = re.sub(r&#34;\[(.+)\]\(.+\)&#34;, &#39;&#39;, res)
+            res = re.sub(r&#34;\[(.+)\]\(.+\)&#34;, r&#34;\1&#34;, res)  # ne garder que le label : BUG-059
             # Remove BOLD
             res = re.sub(r&#34;/\*\*(.*?)\*\*/&#34;, &#39;&#39;, res)
             # Remove ITALIC
@@ -751,6 +756,56 @@ PosixPath('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-po
 <li>nom plus metier DDD : recupererListeMarkup</li>
 <li>entrants : fichiers d'un repertoire</li>
 <li>sortants : [ Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md'), &hellip;]</li>
+</ul></div>
+</dd>
+<dt id="marss.listerNouveautes"><code class="name flex">
+<span>def <span class="ident">listerNouveautes</span></span>(<span>mdFiles)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def listerNouveautes(mdFiles):
+    &#34;&#34;&#34;classer les billets par récence
+
+    - version pragmatique (sans refactorer l&#39;existant)
+    - inconvénient : fonctions incluses et duplication de scripts
+    - input : liste path des fichiers markdown
+    - output : liste classée par date de fichiers html
+    - TODO: taille échantillon en conf
+    &#34;&#34;&#34;
+    output = list()
+    for el in mdFiles:
+        data = dict()
+        data[&#39;md&#39;] = el
+        data[&#39;html&#39;] = el.stem + &#34;.html&#34;
+        data[&#39;date&#39;] = el.stat().st_mtime
+        output.append(data)
+    output = sorted(output, key=lambda x: x[&#34;date&#34;], reverse=True)
+    sortie = list()
+    for el in output[0:conf[&#39;topActualites&#39;]]:  # robustesse : accepte indice moins que :max
+        data = dict()
+        data[&#39;date&#39;] = el[&#39;date&#39;]  # utile pour les tests
+        data[&#39;html&#39;] = el[&#39;html&#39;]
+        mdText = lireLeMarkdown(el[&#39;md&#39;])
+        mdExtract = extraitDeMarkdown(mdText, el[&#39;md&#39;])
+        data[&#39;extrait&#39;] = mdExtract
+        unPrefixe = str(str(el[&#39;md&#39;].stem).split(&#39;-&#39;)[0])
+        unLabel = str(el[&#39;md&#39;].stem).replace(unPrefixe, &#34;&#34;) \
+                                    .replace(&#34;_&#34;, &#34; &#34;) \
+                                    .replace(&#34;-&#34;, &#34; &#34;)
+        data[&#39;label&#39;] = unLabel.strip()
+        sortie.append(data)
+    return sortie</code></pre>
+</details>
+<div class="desc"><p>classer les billets par récence</p>
+<ul>
+<li>version pragmatique (sans refactorer l'existant)</li>
+<li>inconvénient : fonctions incluses et duplication de scripts</li>
+<li>input : liste path des fichiers markdown</li>
+<li>output : liste classée par date de fichiers html</li>
+<li>TODO: taille échantillon en conf</li>
 </ul></div>
 </dd>
 <dt id="marss.nombreDeMots"><code class="name flex">
@@ -1043,6 +1098,7 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <li><code><a title="marss.liensPrecedentSuivant" href="#marss.liensPrecedentSuivant">liensPrecedentSuivant</a></code></li>
 <li><code><a title="marss.lireLeMarkdown" href="#marss.lireLeMarkdown">lireLeMarkdown</a></code></li>
 <li><code><a title="marss.listerFichiersExtensionRepertoire" href="#marss.listerFichiersExtensionRepertoire">listerFichiersExtensionRepertoire</a></code></li>
+<li><code><a title="marss.listerNouveautes" href="#marss.listerNouveautes">listerNouveautes</a></code></li>
 <li><code><a title="marss.nombreDeMots" href="#marss.nombreDeMots">nombreDeMots</a></code></li>
 <li><code><a title="marss.recreerDossierMediaDeplacerStyle" href="#marss.recreerDossierMediaDeplacerStyle">recreerDossierMediaDeplacerStyle</a></code></li>
 <li><code><a title="marss.recupererCmdLine" href="#marss.recupererCmdLine">recupererCmdLine</a></code></li>

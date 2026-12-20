@@ -1,13 +1,13 @@
 # Test Report (PASSED)
 
-**Generated**: 2026-12-13 16:07:11
+**Generated**: 2026-12-20 20:41:27
 
 ## Summary
-- **Total Tests**: 38
-- **Passed**: 38
+- **Total Tests**: 40
+- **Passed**: 40
 - **Failed**: 0
 - **Skipped**: 0
-- **Total Duration**: 3.13s
+- **Total Duration**: 3.24s
 
 ## Test Results
 
@@ -44,7 +44,7 @@
 
 1. [PASS] **Given** Je Précise La Configuration (0.00s)
 
-2. [PASS] **When** je récupère la configuration (0.00s)
+2. [PASS] **When** je récupère la configuration (0.01s)
 
 3. [PASS] **Then** Je Recois La Configuration Personnalisée (0.00s)
 
@@ -142,7 +142,7 @@
 
 1. [PASS] **Given** le contenu a des fichiers au nom identique (0.00s)
 
-2. [PASS] **When** Je Récupère Les Fichiers avec doublon (0.01s)
+2. [PASS] **When** Je Récupère Les Fichiers avec doublon (0.00s)
 
 3. [PASS] **Then** j'ai une alerte concernant les doublons (0.00s)
 
@@ -175,7 +175,7 @@
 
 #### [PASS] Scenario: récupérer des fichiers html, parfois incomplets
 - **Status**: PASSED
-- **Duration**: 0.01s
+- **Duration**: 0.02s
 
 
 **Steps:**
@@ -260,7 +260,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** la page d'accueil est en configuration (0.00s)
+1. [PASS] **Given** la page d'accueil est en configuration (0.01s)
 
 2. [PASS] **When** je souhaite créer le fichier html de la page d'accueil (0.00s)
 
@@ -287,7 +287,7 @@
 
 #### [PASS] Scenario: récupérer les liens de toutes les pages
 - **Status**: PASSED
-- **Duration**: 0.01s
+- **Duration**: 0.02s
 
 
 **Steps:**
@@ -314,7 +314,7 @@
 
 3. [PASS] **Then** j'ai une liste par catégorie (0.01s)
 
-4. [PASS] **Then** j'ai toutes les pages dans les bonnes catégories (0.00s)
+4. [PASS] **Then** j'ai toutes les pages dans les bonnes catégories (0.01s)
 
 
 
@@ -429,7 +429,7 @@
 
 #### [PASS] Scenario: récupérer les infos du markdown
 - **Status**: PASSED
-- **Duration**: 0.02s
+- **Duration**: 0.03s
 
 
 **Steps:**
@@ -557,6 +557,44 @@
 2. [PASS] **When** je génère l'extrait du post (0.00s)
 
 3. [PASS] **Then** j'ai un résultat sans balises (0.00s)
+
+
+
+
+#### [PASS] Scenario: top 10 des actualités en nombre
+- **Status**: PASSED
+- **Duration**: 0.03s
+
+
+**Steps:**
+
+1. [PASS] **Given** les fichiers markdowns avec contenu conformes sont présents (0.01s)
+
+2. [PASS] **Given** le nombre d'actualité demandé ne dépasse pas le nombre de fichiers (0.00s)
+
+3. [PASS] **When** je demande la liste des actualités (0.00s)
+
+4. [PASS] **Then** la liste des actualités a la bonne taille (0.00s)
+
+5. [PASS] **Then** la liste des actualités est bien ordonnée (0.00s)
+
+
+
+
+#### [PASS] Scenario: top 10 des actualités en sous nombre
+- **Status**: PASSED
+- **Duration**: 0.02s
+
+
+**Steps:**
+
+1. [PASS] **Given** les fichiers markdowns avec contenu conformes sont présents (0.01s)
+
+2. [PASS] **Given** le nombre d'actualité demandé dépasse le nombre de fichiers (0.00s)
+
+3. [PASS] **When** je demande la liste des actualités (0.00s)
+
+4. [PASS] **Then** la liste des actualités a la taille maximum disponible (0.00s)
 
 
 

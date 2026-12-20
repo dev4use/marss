@@ -1,6 +1,6 @@
 # A propos du site
 
-Ce site a vocation pédagagique,  
+Ce site a vocation pédagogique,  
 - pour l'auteur afin de maintenir un peu ses compétences,
 - pour tout lecteur qui souhaite examiner de près la démarche.
 

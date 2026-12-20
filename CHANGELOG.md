@@ -2,12 +2,17 @@
 
 Suivi des changements de version par classement antéchronologique.
 
-## ST-2 - ...
+## ST-2.1.0 - 2026-12-20
 
 ### Correctifs
 
 1. **contenu** : pour la présentation des extraits : conservation du libellé d'un hyperlien (BUG-059)
 1. contenu : pour la présentation des extraits : conservation d'un point en fin de phrase ou ailleurs (BUG-060)
+
+### Ajouts
+
+1. **contenu** : top 10 des nouveaux articles, présenté en page d'accueil
+1. **navigation** : gestion par rubrique de l'affichage par défaut du plan de page
 
 ## ST-2.0.1 - 2026-12-13
 

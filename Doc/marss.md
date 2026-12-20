@@ -122,6 +122,15 @@ Functions
     - entrants : fichiers d'un repertoire
     - sortants : [ Path('/home/marss/Content/BUG-040-nom-categorie-dans-lien-post.md'), ...]
 
+`listerNouveautes(mdFiles)`
+:   classer les billets par récence
+    
+    - version pragmatique (sans refactorer l'existant)
+    - inconvénient : fonctions incluses et duplication de scripts
+    - input : liste path des fichiers markdown
+    - output : liste classée par date de fichiers html
+    - TODO: taille échantillon en conf
+
 `nombreDeMots(text)`
 :   compter le nombre de mots, hors balises markdown
     

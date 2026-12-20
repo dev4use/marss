@@ -12,3 +12,4 @@ menuVisible: "site" # site|page|vide ou autre AM-002
 footerLiens: "FOOTER"  # prefixe du md et html
 logs: ""  # necessaire
 version: "TEST-reference"
+topActualites: 2  # nouveau

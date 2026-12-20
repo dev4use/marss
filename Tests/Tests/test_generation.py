@@ -152,6 +152,13 @@ def test_afficher_posts_categorie():
 def test_extraits_posts_anormaux():
     pass
 
+@scenario("generation.feature", "top 10 des actualités en nombre")
+def test_actu_nombre():
+    pass
+
+@scenario("generation.feature", "top 10 des actualités en sous nombre")
+def test_actu_sous_nombre():
+    pass
 
 @scenario("generation.feature", "afficher les liens du footer")
 # pas de parser pour un scenario, dommage pour lisibilité du rapport

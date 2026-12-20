@@ -1,13 +1,13 @@
 # Test Report (FAILED/SKIPPED)
 
-**Generated**: 2026-12-13 16:03:07
+**Generated**: 2026-12-20 20:38:42
 
 ## Summary
 - **Total Tests**: 1
 - **Passed**: 0
 - **Failed**: 1
 - **Skipped**: 0
-- **Total Duration**: 3.26s
+- **Total Duration**: 3.37s
 
 ## Test Results
 
@@ -21,7 +21,7 @@
 
 #### [FAIL] Scenario: récupérer la configuration interne
 - **Status**: FAILED
-- **Duration**: 0.04s
+- **Duration**: 0.05s
 
 
 **Steps:**
@@ -35,7 +35,7 @@
 
 - **Error**:
 ```
-fixturefunc = <function lire_configuration_defaut at 0x7e1d5ba02b60>, request = <FixtureRequest for <Function test_conf_parDefaut>>
+fixturefunc = <function lire_configuration_defaut at 0x77e87b1968e0>, request = <FixtureRequest for <Function test_conf_parDefaut>>
 kwargs = {'echanges': {'confData': {'familles': {'BUG': {'description': 'Traitement des incidents en cours de projet', 'titre':.../Theme/index.txt', 'host': '0.0.0.0', ...}, 'confFile': '/home/user/Documents/marss/Tests/Steps/../../Conf/conf.yaml'}}
 
     def call_fixture_func(
@@ -56,7 +56,7 @@ kwargs = {'echanges': {'confData': {'familles': {'BUG': {'description': 'Traitem
                              ^^^^^^^^^^^^^^^^^^^^^
 
 .venv/lib/python3.12/site-packages/_pytest/fixtures.py:915: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 echanges = {'confData': {'familles': {'BUG': {'description': 'Traitement des incidents en cours de projet', 'titre': 'incidents l...s/Theme/index.txt', 'host': '0.0.0.0', ...}, 'confFile': '/home/user/Documents/marss/Tests/Steps/../../Conf/conf.yaml'}
 
@@ -64,12 +64,12 @@ echanges = {'confData': {'familles': {'BUG': {'description': 'Traitement des inc
     def lire_configuration_defaut(echanges):
     
 >       assert echanges['confData']['version'] == data.version_actuelle
-E       AssertionError: assert 'ST-2.0.1' == 'ST-2.0.0'
+E       AssertionError: assert 'ST-2.1.0' == 'ST-2.0.1'
 E         
-E         [0m[91m- ST-2.0.0[39;49;00m[90m[39;49;00m
-E         ?        ^[90m[39;49;00m
-E         [92m+ ST-2.0.1[39;49;00m[90m[39;49;00m
-E         ?        ^[90m[39;49;00m
+E         [0m[91m- ST-2.0.1[39;49;00m[90m[39;49;00m
+E         ?       --[90m[39;49;00m
+E         [92m+ ST-2.1.0[39;49;00m[90m[39;49;00m
+E         ?      ++[90m[39;49;00m
 
 Tests/Steps/generation.py:119: AssertionError
 ```

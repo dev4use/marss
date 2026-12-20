@@ -91,6 +91,14 @@ def main():
             # ci dessus, par True, forcer desactivation menu en accueil
             marss.creerFichierHtml(element + ".html", html, False)
 
+    # contenu nouveautés à partir de : mdFiles
+    nouveautes = marss.listerNouveautes(mdFiles)
+    marss.aideLoggerFichier("nouveautés-actualités", nouveautes)
+    contenu = "<ol>"
+    for e in nouveautes:
+        contenu += '<li><a href="' + e['html'] + '">' + e['label'] + '</a> : ' + e['extrait'] + '</li>\n'
+    contenu += "</ol>"
+
     # page accueil
     md_text = marss.lireLeMarkdown('home')
     title = conf['projet']  # BUG-042
@@ -100,8 +108,9 @@ def main():
     infos = ""
     html = marss.ajouterEtTransformerEnHtml(infos,
                                             md_text
-                                            + "<div class='plan'>"
-                                            + menuHtml + "</div>",
+                                            # + "<div class='plan'>"
+                                            + "<div>"
+                                            + contenu + "</div>",  # menuHtml ou nouveautes:contenu
                                             title, famille, menuHtml, footer, "home", True)
     # ci dessus, par True, forcer desactivation menu en accueil
     marss.creerFichierHtml("index.html", html, False)

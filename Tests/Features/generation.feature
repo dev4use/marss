@@ -164,6 +164,21 @@ Feature: Générer le site statique
         | un contenu sans h2 | vide |
         | un contenu avec balises | sans balises |
 
+    @nominal
+    Scenario: top 10 des actualités en nombre
+        Given les fichiers markdowns avec contenu conformes sont présents
+        Given le nombre d'actualité demandé ne dépasse pas le nombre de fichiers
+        When je demande la liste des actualités
+        Then la liste des actualités a la bonne taille
+        Then la liste des actualités est bien ordonnée
+
+    @robustesse
+    Scenario: top 10 des actualités en sous nombre
+        Given les fichiers markdowns avec contenu conformes sont présents
+        Given le nombre d'actualité demandé dépasse le nombre de fichiers
+        When je demande la liste des actualités
+        Then la liste des actualités a la taille maximum disponible
+
     Scenario: afficher les liens du footer
         Given le préfixe footer est <presence_configuration> en configuration
         Given les pages correspondant au préfixe footer sont <presence_page>

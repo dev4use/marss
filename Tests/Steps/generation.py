@@ -186,6 +186,50 @@ def contenu_pour_extrait(echanges, type_de_post):
     
     print("DEMANDE:", echanges["contenu"])
 
+@given("les fichiers markdowns avec contenu conformes sont présents")
+def disposer_de_fichiers(echanges):
+    dirname = os.path.dirname(__file__)
+    myConf = os.path.join(dirname, "../../Tests/Dataset/conf-reference.yaml")
+    recupererTouteLaConf(myConf)
+    # langage naturel pas dans le sens d'un algorithme
+
+@given("le nombre d'actualité demandé ne dépasse pas le nombre de fichiers")
+def actu_nombre_suffisant(echanges):
+    # les fichiers doivent exister et être correctes
+    echanges["mdFiles"] = [
+        Path(f'{here}/Dataset/Content-reference/DEV-kiss.md'), 
+        Path(f'{here}/Dataset/Content-reference/DEV-langage-et-langue.md'),
+        Path(f'{here}/Dataset/Content-reference/FOOTER-a-propos.md')
+    ]
+
+@given("le nombre d'actualité demandé dépasse le nombre de fichiers")
+def actu_nombre_trop(echanges):
+    # les fichiers doivent exister et être correctes
+    echanges["mdFiles"] = [
+        Path(f'{here}/Dataset/Content-reference/DEV-langage-et-langue.md')
+    ]
+
+@when("je demande la liste des actualités")
+def actu_liste(echanges):
+    actuFiles = listerNouveautes(echanges["mdFiles"])
+    echanges["actuFiles"] = actuFiles
+
+@then("la liste des actualités a la bonne taille")
+def actu_taille_suffisant(echanges):
+    print("data:", echanges["actuFiles"])
+    assert 2 == len(echanges["actuFiles"])
+
+@then("la liste des actualités a la taille maximum disponible")
+def actu_taille_max(echanges):
+    print("data:", echanges["actuFiles"])
+    # sous la taille demandée
+    assert 1 == len(echanges["actuFiles"])
+
+@then("la liste des actualités est bien ordonnée")
+def actu_ordre_correct(echanges):
+    assert echanges["actuFiles"][0]["date"] > echanges["actuFiles"][1]["date"] 
+
+
 # CONTENU when
 
 @when("je souhaite récupérer le contenu de la page d'accueil")
@@ -313,7 +357,8 @@ def afficher_extrait_special(echanges, type_de_resultat):
     if  type_de_resultat == "vide":
         assert echanges["resultat"] == ""
     elif  type_de_resultat == "sans balises":
-        assert echanges["resultat"] == "contenu avec balises"
+        assert echanges["resultat"] == "contenu avec README du projet MARSS balises"
+        # amelioration, garde le texte, retire juste les balises de lien
     else:
         pass
 

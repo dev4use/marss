@@ -114,6 +114,40 @@ def listerFichiersExtensionRepertoire():
     return myList
 
 
+def listerNouveautes(mdFiles):
+    """classer les billets par récence
+
+    - version pragmatique (sans refactorer l'existant)
+    - inconvénient : fonctions incluses et duplication de scripts
+    - input : liste path des fichiers markdown
+    - output : liste classée par date de fichiers html
+    - TODO: taille échantillon en conf
+    """
+    output = list()
+    for el in mdFiles:
+        data = dict()
+        data['md'] = el
+        data['html'] = el.stem + ".html"
+        data['date'] = el.stat().st_mtime
+        output.append(data)
+    output = sorted(output, key=lambda x: x["date"], reverse=True)
+    sortie = list()
+    for el in output[0:conf['topActualites']]:  # robustesse : accepte indice moins que :max
+        data = dict()
+        data['date'] = el['date']  # utile pour les tests
+        data['html'] = el['html']
+        mdText = lireLeMarkdown(el['md'])
+        mdExtract = extraitDeMarkdown(mdText, el['md'])
+        data['extrait'] = mdExtract
+        unPrefixe = str(str(el['md'].stem).split('-')[0])
+        unLabel = str(el['md'].stem).replace(unPrefixe, "") \
+                                    .replace("_", " ") \
+                                    .replace("-", " ")
+        data['label'] = unLabel.strip()
+        sortie.append(data)
+    return sortie
+
+
 def creerReferentielPagesLiens(mdFiles):
     """referentiel propre
 
@@ -513,9 +547,12 @@ def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typ
     # AM-002 + pouvoir forcer desactiver (comme en accueil)
     version = conf['version']
     if menuVisible:
-        menuVisible = ""
+        menuVisible = ""  # aucun si pas en conf ?
     else:
-        menuVisible = conf['menuVisible']
+        try:  # EVOL: menu-par-categorie
+            menuVisible = conf['familles'][famille]['menuVisible']
+        except KeyError:
+            menuVisible = conf['menuVisible']  # niveau general seul avant
     statusSite = ""
     statusPage = ""
     if menuVisible == "site":

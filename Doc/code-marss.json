@@ -3,55 +3,55 @@
     "pygountVersion": "3.1.1",
     "files": [
         {
-            "codeCount": 374,
-            "documentationCount": 201,
-            "emptyCount": 82,
+            "codeCount": 401,
+            "documentationCount": 211,
+            "emptyCount": 84,
             "group": "Code",
             "isCountable": true,
             "language": "Python",
-            "lineCount": 659,
+            "lineCount": 698,
             "path": "Code/marss.py",
             "state": "analyzed",
             "stateInfo": null,
-            "sourceCount": 376
+            "sourceCount": 403
         }
     ],
     "languages": [
         {
-            "documentationCount": 201,
-            "documentationPercentage": 30.500758725341427,
-            "codeCount": 374,
-            "codePercentage": 56.752655538694995,
-            "emptyCount": 82,
-            "emptyPercentage": 12.44309559939302,
+            "documentationCount": 211,
+            "documentationPercentage": 30.229226361031518,
+            "codeCount": 401,
+            "codePercentage": 57.449856733524356,
+            "emptyCount": 84,
+            "emptyPercentage": 12.034383954154729,
             "fileCount": 1,
             "filePercentage": 100.0,
             "isPseudoLanguage": false,
             "language": "Python",
-            "sourceCount": 376,
-            "sourcePercentage": 57.056145675265554,
+            "sourceCount": 403,
+            "sourcePercentage": 57.73638968481375,
             "stringCount": 2,
-            "stringPercentage": 0.30349013657056145
+            "stringPercentage": 0.28653295128939826
         }
     ],
     "runtime": {
-        "durationInSeconds": 0.258006,
-        "filesPerSecond": 3.8758788555304915,
-        "finishedAt": "2026-12-13T15:07:42.085052+00:00",
-        "linesPerSecond": 2554.204165794594,
-        "startedAt": "2026-12-13T15:07:41.827046+00:00"
+        "durationInSeconds": 0.23485899999999998,
+        "filesPerSecond": 4.2578738732601265,
+        "finishedAt": "2026-12-20T17:57:08.348788+00:00",
+        "linesPerSecond": 2971.9959635355685,
+        "startedAt": "2026-12-20T17:57:08.113929+00:00"
     },
     "summary": {
-        "totalCodeCount": 374,
-        "totalCodePercentage": 56.752655538694995,
-        "totalDocumentationCount": 201,
-        "totalDocumentationPercentage": 30.500758725341427,
-        "totalEmptyCount": 82,
-        "totalEmptyPercentage": 12.44309559939302,
+        "totalCodeCount": 401,
+        "totalCodePercentage": 57.449856733524356,
+        "totalDocumentationCount": 211,
+        "totalDocumentationPercentage": 30.229226361031518,
+        "totalEmptyCount": 84,
+        "totalEmptyPercentage": 12.034383954154729,
         "totalFileCount": 1,
-        "totalSourceCount": 376,
-        "totalSourcePercentage": 57.056145675265554,
+        "totalSourceCount": 403,
+        "totalSourcePercentage": 57.73638968481375,
         "totalStringCount": 2,
-        "totalStringPercentage": 0.30349013657056145
+        "totalStringPercentage": 0.28653295128939826
     }
 }
