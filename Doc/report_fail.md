@@ -1,13 +1,13 @@
 # Test Report (FAILED/SKIPPED)
 
-**Generated**: 2026-12-20 20:38:42
+**Generated**: 2026-12-21 14:41:15
 
 ## Summary
 - **Total Tests**: 1
 - **Passed**: 0
 - **Failed**: 1
 - **Skipped**: 0
-- **Total Duration**: 3.37s
+- **Total Duration**: 3.41s
 
 ## Test Results
 
@@ -19,24 +19,24 @@
 
 
 
-#### [FAIL] Scenario: récupérer la configuration interne
+#### [FAIL] Scenario: liste des posts sans les pages de footer
 - **Status**: FAILED
-- **Duration**: 0.05s
+- **Duration**: 0.01s
 
 
 **Steps:**
 
-1. [PASS] **Given** Je Ne Précise Pas La Configuration (0.00s)
+1. [PASS] **Given** la liste des posts comprend des pages footer (0.00s)
 
-2. [PASS] **When** je récupère la configuration (0.01s)
+2. [PASS] **When** je prévois de ne récupérer que les nouveautés (0.00s)
 
-3. [FAIL] **Then** Je Recois La Configuration par défaut (0.01s) — `generation.feature:14`
-- **Failure Location**: `/home/user/Documents/marss/Tests/Steps/generation.py:119`
+3. [FAIL] **Then** j'attends avant traitement une liste expurgée (0.00s) — `generation.feature:171`
+- **Failure Location**: `/home/user/Documents/marss/Tests/Steps/generation.py:85`
 
 - **Error**:
 ```
-fixturefunc = <function lire_configuration_defaut at 0x77e87b1968e0>, request = <FixtureRequest for <Function test_conf_parDefaut>>
-kwargs = {'echanges': {'confData': {'familles': {'BUG': {'description': 'Traitement des incidents en cours de projet', 'titre':.../Theme/index.txt', 'host': '0.0.0.0', ...}, 'confFile': '/home/user/Documents/marss/Tests/Steps/../../Conf/conf.yaml'}}
+fixturefunc = <function liste_expurgee at 0x76eb7bbaa660>, request = <FixtureRequest for <Function test_liste_path_expurgee>>
+kwargs = {'echanges': {'liste_finale': array([PosixPath('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-pos.../PROJET-versions-editeur.md'), PosixPath('/home/user/Documents/marss/Content/TEST-BDD-a-bien-definir-decidement.md')]}}
 
     def call_fixture_func(
         fixturefunc: _FixtureFunc[FixtureValue], request: FixtureRequest, kwargs
@@ -56,21 +56,18 @@ kwargs = {'echanges': {'confData': {'familles': {'BUG': {'description': 'Traitem
                              ^^^^^^^^^^^^^^^^^^^^^
 
 .venv/lib/python3.12/site-packages/_pytest/fixtures.py:915: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-echanges = {'confData': {'familles': {'BUG': {'description': 'Traitement des incidents en cours de projet', 'titre': 'incidents l...s/Theme/index.txt', 'host': '0.0.0.0', ...}, 'confFile': '/home/user/Documents/marss/Tests/Steps/../../Conf/conf.yaml'}
+echanges = {'liste_finale': array([PosixPath('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-post.md'),
+     ...t/PROJET-versions-editeur.md'), PosixPath('/home/user/Documents/marss/Content/TEST-BDD-a-bien-definir-decidement.md')]}
 
-    @then("Je Recois La Configuration par défaut")
-    def lire_configuration_defaut(echanges):
-    
->       assert echanges['confData']['version'] == data.version_actuelle
-E       AssertionError: assert 'ST-2.1.0' == 'ST-2.0.1'
-E         
-E         [0m[91m- ST-2.0.1[39;49;00m[90m[39;49;00m
-E         ?       --[90m[39;49;00m
-E         [92m+ ST-2.1.0[39;49;00m[90m[39;49;00m
-E         ?      ++[90m[39;49;00m
+    @then("j'attends avant traitement une liste expurgée")
+    def liste_expurgee(echanges):
+        assert  len(echanges["liste_finale"]) == 3
+>       assert  len(echanges["liste_finale"]) == 5
+E       AssertionError: assert 3 == 5
+E        +  where 3 = len(array([PosixPath('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-post.md'),\n       PosixPath('/home/user/Documents/marss/Content/BUG-042-titre-navigateur-page-accueil.md'),\n       PosixPath('/home/user/Documents/marss/Content/PROJET-versions-editeur.md')],\n      dtype=object))
 
-Tests/Steps/generation.py:119: AssertionError
+Tests/Steps/generation.py:85: AssertionError
 ```
 

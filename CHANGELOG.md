@@ -2,6 +2,12 @@
 
 Suivi des changements de version par classement antéchronologique.
 
+## ST-
+
+### Correctifs
+
+1. **contenu** ne garder en top 10 actualités que les posts, retirer les pages de type footer (BUG-061)
+
 ## ST-2.1.0 - 2026-12-20
 
 ### Correctifs

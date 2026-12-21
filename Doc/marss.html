@@ -1014,6 +1014,33 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <li>Dans WebSite, est "Media"</li>
 </ul></div>
 </dd>
+<dt id="marss.supprimerDeLaListe"><code class="name flex">
+<span>def <span class="ident">supprimerDeLaListe</span></span>(<span>liste, pattern)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def supprimerDeLaListe(liste, pattern):
+    &#34;&#34;&#34;pour enlever les pages footer par exemple
+
+    - entrants : liste initiale de path, pattern de préfixe de nom à retrancher
+    - sortant : nouvelle liste expurgée
+    &#34;&#34;&#34;
+    aEnlever = list()
+    for index, el in enumerate(liste):
+        if el.name.startswith(pattern):
+            aEnlever.append(index)
+    sortie = np.delete(liste, (aEnlever))
+    return sortie</code></pre>
+</details>
+<div class="desc"><p>pour enlever les pages footer par exemple</p>
+<ul>
+<li>entrants : liste initiale de path, pattern de préfixe de nom à retrancher</li>
+<li>sortant : nouvelle liste expurgée</li>
+</ul></div>
+</dd>
 <dt id="marss.supprimerFichiersDuRepertoireHtml"><code class="name flex">
 <span>def <span class="ident">supprimerFichiersDuRepertoireHtml</span></span>(<span>)</span>
 </code></dt>
@@ -1105,6 +1132,7 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <li><code><a title="marss.recupererTouteLaConf" href="#marss.recupererTouteLaConf">recupererTouteLaConf</a></code></li>
 <li><code><a title="marss.remplacerExtensionDansContenu" href="#marss.remplacerExtensionDansContenu">remplacerExtensionDansContenu</a></code></li>
 <li><code><a title="marss.remplacerPathMedia" href="#marss.remplacerPathMedia">remplacerPathMedia</a></code></li>
+<li><code><a title="marss.supprimerDeLaListe" href="#marss.supprimerDeLaListe">supprimerDeLaListe</a></code></li>
 <li><code><a title="marss.supprimerFichiersDuRepertoireHtml" href="#marss.supprimerFichiersDuRepertoireHtml">supprimerFichiersDuRepertoireHtml</a></code></li>
 <li><code><a title="marss.tempsDeLecture" href="#marss.tempsDeLecture">tempsDeLecture</a></code></li>
 </ul>

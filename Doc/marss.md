@@ -165,6 +165,12 @@ Functions
     - Dans content, est "../Media"
     - Dans WebSite, est "Media"
 
+`supprimerDeLaListe(liste, pattern)`
+:   pour enlever les pages footer par exemple
+    
+    - entrants : liste initiale de path, pattern de préfixe de nom à retrancher
+    - sortant : nouvelle liste expurgée
+
 `supprimerFichiersDuRepertoireHtml()`
 :   nettoyage du site statique
     

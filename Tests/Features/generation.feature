@@ -165,6 +165,12 @@ Feature: Générer le site statique
         | un contenu avec balises | sans balises |
 
     @nominal
+    Scenario: liste des posts sans les pages de footer
+        Given la liste des posts comprend des pages footer
+        When je prévois de ne récupérer que les nouveautés
+        Then j'attends avant traitement une liste expurgée
+
+    @nominal
     Scenario: top 10 des actualités en nombre
         Given les fichiers markdowns avec contenu conformes sont présents
         Given le nombre d'actualité demandé ne dépasse pas le nombre de fichiers

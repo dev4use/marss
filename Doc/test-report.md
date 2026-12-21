@@ -1,13 +1,13 @@
 # Test Report
 
-**Generated**: 2026-12-20 20:41:27
+**Generated**: 2026-12-21 14:42:24
 
 ## Summary
-- **Total Tests**: 40
-- **Passed**: 40
+- **Total Tests**: 41
+- **Passed**: 41
 - **Failed**: 0
 - **Skipped**: 0
-- **Total Duration**: 3.24s
+- **Total Duration**: 3.23s
 
 ## Test Results
 
@@ -44,7 +44,7 @@
 
 1. [PASS] **Given** Je Précise La Configuration (0.00s)
 
-2. [PASS] **When** je récupère la configuration (0.01s)
+2. [PASS] **When** je récupère la configuration (0.00s)
 
 3. [PASS] **Then** Je Recois La Configuration Personnalisée (0.00s)
 
@@ -142,7 +142,7 @@
 
 1. [PASS] **Given** le contenu a des fichiers au nom identique (0.00s)
 
-2. [PASS] **When** Je Récupère Les Fichiers avec doublon (0.00s)
+2. [PASS] **When** Je Récupère Les Fichiers avec doublon (0.01s)
 
 3. [PASS] **Then** j'ai une alerte concernant les doublons (0.00s)
 
@@ -175,7 +175,7 @@
 
 #### [PASS] Scenario: récupérer des fichiers html, parfois incomplets
 - **Status**: PASSED
-- **Duration**: 0.02s
+- **Duration**: 0.01s
 
 
 **Steps:**
@@ -246,7 +246,7 @@
 
 1. [PASS] **Given** la page d'accueil est en configuration (0.01s)
 
-2. [PASS] **When** je souhaite récupérer le contenu html de la page d'accueil (0.08s)
+2. [PASS] **When** je souhaite récupérer le contenu html de la page d'accueil (0.07s)
 
 3. [PASS] **Then** j'ai le lien accueil actif (0.00s)
 
@@ -287,7 +287,7 @@
 
 #### [PASS] Scenario: récupérer les liens de toutes les pages
 - **Status**: PASSED
-- **Duration**: 0.02s
+- **Duration**: 0.01s
 
 
 **Steps:**
@@ -314,7 +314,7 @@
 
 3. [PASS] **Then** j'ai une liste par catégorie (0.01s)
 
-4. [PASS] **Then** j'ai toutes les pages dans les bonnes catégories (0.01s)
+4. [PASS] **Then** j'ai toutes les pages dans les bonnes catégories (0.00s)
 
 
 
@@ -561,6 +561,22 @@
 
 
 
+#### [PASS] Scenario: liste des posts sans les pages de footer
+- **Status**: PASSED
+- **Duration**: 0.01s
+
+
+**Steps:**
+
+1. [PASS] **Given** la liste des posts comprend des pages footer (0.00s)
+
+2. [PASS] **When** je prévois de ne récupérer que les nouveautés (0.00s)
+
+3. [PASS] **Then** j'attends avant traitement une liste expurgée (0.00s)
+
+
+
+
 #### [PASS] Scenario: top 10 des actualités en nombre
 - **Status**: PASSED
 - **Duration**: 0.03s
@@ -712,5 +728,5 @@
 
 2. [PASS] **When** je lance la génération du site (1.01s)
 
-3. [PASS] **Then** le site est accessible en serveur de debug (1.03s)
+3. [PASS] **Then** le site est accessible en serveur de debug (1.04s)
 

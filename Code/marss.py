@@ -26,6 +26,7 @@ import pprint
 import contextlib
 from datetime import datetime
 import textwrap
+import numpy as np
 
 
 def recupererCmdLine(myConf=None):  # pragma: no cover
@@ -112,6 +113,20 @@ def listerFichiersExtensionRepertoire():
     inExt = conf['inputExtension']
     myList = sorted(Path(inPath).glob('**/*' + inExt))  # FIX-0005
     return myList
+
+
+def supprimerDeLaListe(liste, pattern):
+    """pour enlever les pages footer par exemple
+
+    - entrants : liste initiale de path, pattern de préfixe de nom à retrancher
+    - sortant : nouvelle liste expurgée
+    """
+    aEnlever = list()
+    for index, el in enumerate(liste):
+        if el.name.startswith(pattern):
+            aEnlever.append(index)
+    sortie = np.delete(liste, (aEnlever))
+    return sortie
 
 
 def listerNouveautes(mdFiles):

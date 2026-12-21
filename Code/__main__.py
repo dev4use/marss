@@ -92,7 +92,8 @@ def main():
             marss.creerFichierHtml(element + ".html", html, False)
 
     # contenu nouveautés à partir de : mdFiles
-    nouveautes = marss.listerNouveautes(mdFiles)
+    listeSansFooter = marss.supprimerDeLaListe(mdFiles, conf['footerLiens'])
+    nouveautes = marss.listerNouveautes(listeSansFooter)
     marss.aideLoggerFichier("nouveautés-actualités", nouveautes)
     contenu = "<ol>"
     for e in nouveautes:

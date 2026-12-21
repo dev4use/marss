@@ -152,6 +152,10 @@ def test_afficher_posts_categorie():
 def test_extraits_posts_anormaux():
     pass
 
+@scenario("generation.feature", "liste des posts sans les pages de footer")
+def test_liste_path_expurgee():
+    pass
+
 @scenario("generation.feature", "top 10 des actualités en nombre")
 def test_actu_nombre():
     pass

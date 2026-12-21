@@ -19,6 +19,75 @@ herePath = file_path = Path(here)
 monRepertoire = Path(__file__).parents[1]
 # repertoire = os.path.dirname(__file__)
 
+#---------------------- dossier actualité ----------
+
+
+@given("les fichiers markdowns avec contenu conformes sont présents")
+def disposer_de_fichiers(echanges):
+    dirname = os.path.dirname(__file__)
+    myConf = os.path.join(dirname, "../../Tests/Dataset/conf-reference.yaml")
+    recupererTouteLaConf(myConf)
+    # langage naturel pas dans le sens d'un algorithme
+
+@given("le nombre d'actualité demandé ne dépasse pas le nombre de fichiers")
+def actu_nombre_suffisant(echanges):
+    # les fichiers doivent exister et être correctes
+    echanges["mdFiles"] = [
+        Path(f'{here}/Dataset/Content-reference/DEV-kiss.md'), 
+        Path(f'{here}/Dataset/Content-reference/DEV-langage-et-langue.md'),
+        Path(f'{here}/Dataset/Content-reference/FOOTER-a-propos.md')
+    ]
+
+@given("le nombre d'actualité demandé dépasse le nombre de fichiers")
+def actu_nombre_trop(echanges):
+    # les fichiers doivent exister et être correctes
+    echanges["mdFiles"] = [
+        Path(f'{here}/Dataset/Content-reference/DEV-langage-et-langue.md')
+    ]
+
+@when("je demande la liste des actualités")
+def actu_liste(echanges):
+    actuFiles = listerNouveautes(echanges["mdFiles"])
+    echanges["actuFiles"] = actuFiles
+
+@then("la liste des actualités a la bonne taille")
+def actu_taille_suffisant(echanges):
+    print("data:", echanges["actuFiles"])
+    assert 2 == len(echanges["actuFiles"])
+
+@then("la liste des actualités a la taille maximum disponible")
+def actu_taille_max(echanges):
+    print("data:", echanges["actuFiles"])
+    # sous la taille demandée
+    assert 1 == len(echanges["actuFiles"])
+
+@then("la liste des actualités est bien ordonnée")
+def actu_ordre_correct(echanges):
+    assert echanges["actuFiles"][0]["date"] > echanges["actuFiles"][1]["date"] 
+
+@given("la liste des posts comprend des pages footer")
+def liste_posts_pages(echanges):
+    echanges["liste_initiale"] = [
+        Path('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-post.md'),
+        Path('/home/user/Documents/marss/Content/TEST-041-hyperlien-md-non-transforme.md'),
+        Path('/home/user/Documents/marss/Content/BUG-042-titre-navigateur-page-accueil.md'),
+        Path('/home/user/Documents/marss/Content/PROJET-versions-editeur.md'),
+        Path('/home/user/Documents/marss/Content/TEST-BDD-a-bien-definir-decidement.md')
+        ]
+
+@when("je prévois de ne récupérer que les nouveautés")
+def liste_posts_seuls(echanges):
+    echanges["liste_finale"] = supprimerDeLaListe(echanges["liste_initiale"], "TEST-")
+
+@then("j'attends avant traitement une liste expurgée")
+def liste_expurgee(echanges):
+    assert  len(echanges["liste_finale"]) == 3
+    assert  len(echanges["liste_initiale"]) == 5
+    ctrl = list()
+    for el in echanges["liste_finale"]:
+        ctrl.append(el.name)
+    assert "TEST-" not in ctrl
+
 #----------------------- MAINTENANCE
 
 @given("j'ai un fichier de log configuré")
@@ -185,50 +254,6 @@ def contenu_pour_extrait(echanges, type_de_post):
         print("manque le contenu")
     
     print("DEMANDE:", echanges["contenu"])
-
-@given("les fichiers markdowns avec contenu conformes sont présents")
-def disposer_de_fichiers(echanges):
-    dirname = os.path.dirname(__file__)
-    myConf = os.path.join(dirname, "../../Tests/Dataset/conf-reference.yaml")
-    recupererTouteLaConf(myConf)
-    # langage naturel pas dans le sens d'un algorithme
-
-@given("le nombre d'actualité demandé ne dépasse pas le nombre de fichiers")
-def actu_nombre_suffisant(echanges):
-    # les fichiers doivent exister et être correctes
-    echanges["mdFiles"] = [
-        Path(f'{here}/Dataset/Content-reference/DEV-kiss.md'), 
-        Path(f'{here}/Dataset/Content-reference/DEV-langage-et-langue.md'),
-        Path(f'{here}/Dataset/Content-reference/FOOTER-a-propos.md')
-    ]
-
-@given("le nombre d'actualité demandé dépasse le nombre de fichiers")
-def actu_nombre_trop(echanges):
-    # les fichiers doivent exister et être correctes
-    echanges["mdFiles"] = [
-        Path(f'{here}/Dataset/Content-reference/DEV-langage-et-langue.md')
-    ]
-
-@when("je demande la liste des actualités")
-def actu_liste(echanges):
-    actuFiles = listerNouveautes(echanges["mdFiles"])
-    echanges["actuFiles"] = actuFiles
-
-@then("la liste des actualités a la bonne taille")
-def actu_taille_suffisant(echanges):
-    print("data:", echanges["actuFiles"])
-    assert 2 == len(echanges["actuFiles"])
-
-@then("la liste des actualités a la taille maximum disponible")
-def actu_taille_max(echanges):
-    print("data:", echanges["actuFiles"])
-    # sous la taille demandée
-    assert 1 == len(echanges["actuFiles"])
-
-@then("la liste des actualités est bien ordonnée")
-def actu_ordre_correct(echanges):
-    assert echanges["actuFiles"][0]["date"] > echanges["actuFiles"][1]["date"] 
-
 
 # CONTENU when
 
