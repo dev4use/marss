@@ -7,11 +7,11 @@ Suivi des changements de version par classement antéchronologique.
 ### Correctifs
 
 1. **contenu** : ne garder en top 10 actualités que les posts, retirer les pages de type footer (BUG-061)
-1. **navigation** : le lien plan de site est opérationnel dans une catagorie (BUG-062)
+1. **navigation** : le lien plan de site est opérationnel dans une catégorie (BUG-062)
 
 ## Ajouts
 
-1. **code** : pas de comlexité cuclomatique dépassant B
+1. **code** : pas de complexité cuclomatique dépassant B
 1. code : présentation html déportée en pseudo template fstring
 
 ## ST-2.1.0 - 2026-12-20
