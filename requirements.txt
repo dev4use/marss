@@ -2,6 +2,7 @@ pyaml
 markdown
 markdown-toc
 pymdown-extensions
+numpy
 # test
 pytest
 pyest-bdd
@@ -16,3 +17,4 @@ flake8
 pytest-bdd-md-report
 genbadge[all]
 anybadge
+radon

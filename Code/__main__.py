@@ -84,10 +84,11 @@ def main():
             footer = marss.afficherLiensFooter(menuListe, "index.html")
             famille = ""  # EVOL-lien-categorie
             infos = ""
+            menuHtml = marss.afficherMenu(menuListe, fileName)
             html = marss.ajouterEtTransformerEnHtml(infos,
                                                     md_text
                                                     + menuCat,
-                                                    title, famille, menuCat, footer, "categorie", True)
+                                                    title, famille, menuHtml, footer, "categorie", True)
             # ci dessus, par True, forcer desactivation menu en accueil
             marss.creerFichierHtml(element + ".html", html, False)
 

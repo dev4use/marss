@@ -1,13 +1,13 @@
 # Test Report
 
-**Generated**: 2026-12-21 14:42:24
+**Generated**: 2026-12-23 21:30:36
 
 ## Summary
 - **Total Tests**: 41
 - **Passed**: 41
 - **Failed**: 0
 - **Skipped**: 0
-- **Total Duration**: 3.23s
+- **Total Duration**: 3.31s
 
 ## Test Results
 
@@ -44,7 +44,7 @@
 
 1. [PASS] **Given** Je Précise La Configuration (0.00s)
 
-2. [PASS] **When** je récupère la configuration (0.00s)
+2. [PASS] **When** je récupère la configuration (0.01s)
 
 3. [PASS] **Then** Je Recois La Configuration Personnalisée (0.00s)
 
@@ -101,7 +101,7 @@
 
 #### [PASS] Scenario: récupérer le contenu
 - **Status**: PASSED
-- **Duration**: 0.02s
+- **Duration**: 0.03s
 
 
 **Steps:**
@@ -223,12 +223,12 @@
 
 #### [PASS] Scenario: récupérer le contenu md de la page d'accueil
 - **Status**: PASSED
-- **Duration**: 0.02s
+- **Duration**: 0.03s
 
 
 **Steps:**
 
-1. [PASS] **Given** la page d'accueil est en configuration (0.01s)
+1. [PASS] **Given** la page d'accueil est en configuration (0.02s)
 
 2. [PASS] **When** je souhaite récupérer le contenu de la page d'accueil (0.00s)
 
@@ -260,7 +260,7 @@
 
 **Steps:**
 
-1. [PASS] **Given** la page d'accueil est en configuration (0.01s)
+1. [PASS] **Given** la page d'accueil est en configuration (0.00s)
 
 2. [PASS] **When** je souhaite créer le fichier html de la page d'accueil (0.00s)
 
@@ -436,7 +436,7 @@
 
 1. [PASS] **Given** mon fichier comporte 200 mots (0.00s)
 
-2. [PASS] **When** je récupère les informations du fichier (0.00s)
+2. [PASS] **When** je récupère les informations du fichier (0.01s)
 
 3. [PASS] **Then** j'ai la date de modification du fichier (0.00s)
 
@@ -689,7 +689,7 @@
 
 #### [PASS] Scenario: disposer de tous les fichiers du site statique
 - **Status**: PASSED
-- **Duration**: 0.05s
+- **Duration**: 0.06s
 
 
 **Steps:**
@@ -719,7 +719,7 @@
 
 #### [PASS] Scenario: visualiser le site statique
 - **Status**: PASSED
-- **Duration**: 2.05s
+- **Duration**: 2.06s
 
 
 **Steps:**

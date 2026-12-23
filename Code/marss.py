@@ -27,6 +27,11 @@ import contextlib
 from datetime import datetime
 import textwrap
 import numpy as np
+import sys
+repertoire = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+audessus = os.path.abspath(repertoire)
+sys.path.append(audessus)
+import Theme.template as temp  # noqa E402
 
 
 def recupererCmdLine(myConf=None):  # pragma: no cover
@@ -553,6 +558,47 @@ def afficherInfosPost(precedent, suivant, modif, mots, temps):
     return html
 
 
+def menuAmontrer(famille, menuVisible):
+    """menu à montrer ou non et de quel type
+
+    - entrant : visibilité du menu
+    - entrant : catégorie du post
+    """
+    statusSite = ""
+    statusPage = ""
+
+    if menuVisible:
+        menuVisible = ""
+    else:  # que post
+        try:  # EVOL: menu-par-categorie
+            menuVisible = conf['familles'][famille]['menuVisible']
+        except KeyError:
+            menuVisible = conf['menuVisible']  # niveau general seul avant
+
+    if menuVisible == "site":
+        statusSite = "checked"
+    elif menuVisible == "page":
+        statusPage = "checked"
+    else:
+        pass
+
+    return statusSite, statusPage
+
+
+def contenuMdVersHtml(md_text):
+    """transformer le md en html, et enrichir avec sommaire
+
+    - entrant : contenu markdown
+    - sortant : contenu html, table des matières
+    """
+    md = markdown.Markdown(extensions=['toc', 'fenced_code', 'tables',
+                                       'footnotes', 'pymdownx.tilde',
+                                       'pymdownx.tasklist'])  # Majuscule obligee FIX-0012
+    content = md.convert(md_text)
+    toc = md.toc
+    return content, toc
+
+
 def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typeDePage, menuVisible=False):
     """sortie html enrichie
 
@@ -561,36 +607,15 @@ def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typ
     # FIX-023 - typeDePage apportera support pour multiple template
     # AM-002 + pouvoir forcer desactiver (comme en accueil)
     version = conf['version']
-    if menuVisible:
-        menuVisible = ""  # aucun si pas en conf ?
-    else:
-        try:  # EVOL: menu-par-categorie
-            menuVisible = conf['familles'][famille]['menuVisible']
-        except KeyError:
-            menuVisible = conf['menuVisible']  # niveau general seul avant
-    statusSite = ""
-    statusPage = ""
-    if menuVisible == "site":
-        statusSite = "checked"
-    elif menuVisible == "page":
-        statusPage = "checked"
-    else:
-        pass
 
-    # pourrait etre realisé à part, et ici, assemblage
-    md = markdown.Markdown(extensions=['toc', 'fenced_code', 'tables',
-                                       'footnotes', 'pymdownx.tilde',
-                                       'pymdownx.tasklist'])  # Majuscule obligee FIX-0012
-    content = md.convert(md_text)
-    toc = md.toc  # anticipation externalisation
+    # partie C pour visibilité menu ? OUI repasse en B
+    statusSite, statusPage = menuAmontrer(famille, menuVisible)
 
-    html = '<!DOCTYPE html>'
-    html += '<html lang="fr"><head><title>' + title + '</title>'
-    html += '<meta http-equiv="Content-type" content="text/html;'
-    html += 'charset=utf-8" />'
-    html += '<link rel="stylesheet" href="/assets/style.css" media="all">'
-    html += '</head><body class="markdown-body">\n'  # EVOL-css-markdown class="markdown-body"
+    content, toc = contenuMdVersHtml(md_text)
 
+    html = temp.head.format(title=title)
+
+    # fil ariane
     if typeDePage == "home":
         html += '<a href="./" class="active">accueil</a>'  # AM-001  header
     elif famille == conf['footerLiens'] or typeDePage == "categorie":  # exclure categorie footer
@@ -599,22 +624,10 @@ def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typ
         html += '<a href="./">accueil</a> > <a class="diff" href="' + famille + '.html">' + famille + '</a>'
         # EVOL-lien-categorie
         # EVOL-page-categorie "categorie" lien comme home,
-        # contenu : title_conf, presentation_conf, liens : 1 rubrique, liens avec saut de ligne
 
-    html += '<input type="radio" id="men" name="menu"'
-    html += f' value="site" class="cache" {statusSite}>'  # AM-002
-    html += '<label for="men">Menu du site</label>'
+    html += temp.menu.format(statusSite=statusSite, statusPage=statusPage)  # actions du menu
+    html += '<div class="menu">' + menu + '</div></header>\n'  # contenu du menu
 
-    html += '<input type="radio" id="tdm" name="menu"'
-    html += f' value="page" class="cache" {statusPage}>'  # AM-002
-    html += '<label for="tdm">Menu de la page</label>'
-
-    html += '<input type="radio" id="rien" name="menu"'
-    html += ' value="fermer" class="cache">'
-    html += '<label for="rien">(FERMER MENU)</label>\n'  # header
-
-    html += '<div class="menu">' + menu + '</div></header>\n'  # nav
-    # html += toc + '\n<article>' + content + '</article>\n'
     html += toc + '\n<article>'
     if typeDePage == "post" and famille != conf['footerLiens']:
         html += infos
@@ -622,13 +635,10 @@ def ajouterEtTransformerEnHtml(infos, md_text, title, famille, menu, footer, typ
     if typeDePage == "post" and famille != conf['footerLiens']:
         html += infos
     html += '</article>\n'
-    html += '<footer></footer>' \
-            '<div id="finish"><p class="infos">généré depuis ' \
-            '<a href="https://github.com/dev4use/marss" class="trademark">Marss ' \
-            f'{version}</a> </p>'
-    # html += ' #  BOF fonction imbriquee
-    html += footer + '</div>'  # TODO: liens FOOTER conf
-    html += '</body></html>'  # FIX-0004
+
+    html += temp.footer.format(version=version, footer=footer)
+
+    html += temp.finHtml
     return html
 
 

@@ -43,6 +43,12 @@ Functions
     
     - en plus du contenu, ajout du titre et des menus page et site
 
+`contenuMdVersHtml(md_text)`
+:   transformer le md en html, et enrichir avec sommaire
+    
+    - entrant : contenu markdown
+    - sortant : contenu html, table des matières
+
 `creerFichierHtml(fileName, html, post=True)`
 :   ecriture des fichiers html
     
@@ -130,6 +136,12 @@ Functions
     - input : liste path des fichiers markdown
     - output : liste classée par date de fichiers html
     - TODO: taille échantillon en conf
+
+`menuAmontrer(famille, menuVisible)`
+:   menu à montrer ou non et de quel type
+    
+    - entrant : visibilité du menu
+    - entrant : catégorie du post
 
 `nombreDeMots(text)`
 :   compter le nombre de mots, hors balises markdown

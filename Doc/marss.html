@@ -233,36 +233,15 @@ li class active si post en cours</li>
     # FIX-023 - typeDePage apportera support pour multiple template
     # AM-002 + pouvoir forcer desactiver (comme en accueil)
     version = conf[&#39;version&#39;]
-    if menuVisible:
-        menuVisible = &#34;&#34;  # aucun si pas en conf ?
-    else:
-        try:  # EVOL: menu-par-categorie
-            menuVisible = conf[&#39;familles&#39;][famille][&#39;menuVisible&#39;]
-        except KeyError:
-            menuVisible = conf[&#39;menuVisible&#39;]  # niveau general seul avant
-    statusSite = &#34;&#34;
-    statusPage = &#34;&#34;
-    if menuVisible == &#34;site&#34;:
-        statusSite = &#34;checked&#34;
-    elif menuVisible == &#34;page&#34;:
-        statusPage = &#34;checked&#34;
-    else:
-        pass
 
-    # pourrait etre realisé à part, et ici, assemblage
-    md = markdown.Markdown(extensions=[&#39;toc&#39;, &#39;fenced_code&#39;, &#39;tables&#39;,
-                                       &#39;footnotes&#39;, &#39;pymdownx.tilde&#39;,
-                                       &#39;pymdownx.tasklist&#39;])  # Majuscule obligee FIX-0012
-    content = md.convert(md_text)
-    toc = md.toc  # anticipation externalisation
+    # partie C pour visibilité menu ? OUI repasse en B
+    statusSite, statusPage = menuAmontrer(famille, menuVisible)
 
-    html = &#39;&lt;!DOCTYPE html&gt;&#39;
-    html += &#39;&lt;html lang=&#34;fr&#34;&gt;&lt;head&gt;&lt;title&gt;&#39; + title + &#39;&lt;/title&gt;&#39;
-    html += &#39;&lt;meta http-equiv=&#34;Content-type&#34; content=&#34;text/html;&#39;
-    html += &#39;charset=utf-8&#34; /&gt;&#39;
-    html += &#39;&lt;link rel=&#34;stylesheet&#34; href=&#34;/assets/style.css&#34; media=&#34;all&#34;&gt;&#39;
-    html += &#39;&lt;/head&gt;&lt;body class=&#34;markdown-body&#34;&gt;\n&#39;  # EVOL-css-markdown class=&#34;markdown-body&#34;
+    content, toc = contenuMdVersHtml(md_text)
 
+    html = temp.head.format(title=title)
+
+    # fil ariane
     if typeDePage == &#34;home&#34;:
         html += &#39;&lt;a href=&#34;./&#34; class=&#34;active&#34;&gt;accueil&lt;/a&gt;&#39;  # AM-001  header
     elif famille == conf[&#39;footerLiens&#39;] or typeDePage == &#34;categorie&#34;:  # exclure categorie footer
@@ -271,22 +250,10 @@ li class active si post en cours</li>
         html += &#39;&lt;a href=&#34;./&#34;&gt;accueil&lt;/a&gt; &gt; &lt;a class=&#34;diff&#34; href=&#34;&#39; + famille + &#39;.html&#34;&gt;&#39; + famille + &#39;&lt;/a&gt;&#39;
         # EVOL-lien-categorie
         # EVOL-page-categorie &#34;categorie&#34; lien comme home,
-        # contenu : title_conf, presentation_conf, liens : 1 rubrique, liens avec saut de ligne
 
-    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;men&#34; name=&#34;menu&#34;&#39;
-    html += f&#39; value=&#34;site&#34; class=&#34;cache&#34; {statusSite}&gt;&#39;  # AM-002
-    html += &#39;&lt;label for=&#34;men&#34;&gt;Menu du site&lt;/label&gt;&#39;
+    html += temp.menu.format(statusSite=statusSite, statusPage=statusPage)  # actions du menu
+    html += &#39;&lt;div class=&#34;menu&#34;&gt;&#39; + menu + &#39;&lt;/div&gt;&lt;/header&gt;\n&#39;  # contenu du menu
 
-    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;tdm&#34; name=&#34;menu&#34;&#39;
-    html += f&#39; value=&#34;page&#34; class=&#34;cache&#34; {statusPage}&gt;&#39;  # AM-002
-    html += &#39;&lt;label for=&#34;tdm&#34;&gt;Menu de la page&lt;/label&gt;&#39;
-
-    html += &#39;&lt;input type=&#34;radio&#34; id=&#34;rien&#34; name=&#34;menu&#34;&#39;
-    html += &#39; value=&#34;fermer&#34; class=&#34;cache&#34;&gt;&#39;
-    html += &#39;&lt;label for=&#34;rien&#34;&gt;(FERMER MENU)&lt;/label&gt;\n&#39;  # header
-
-    html += &#39;&lt;div class=&#34;menu&#34;&gt;&#39; + menu + &#39;&lt;/div&gt;&lt;/header&gt;\n&#39;  # nav
-    # html += toc + &#39;\n&lt;article&gt;&#39; + content + &#39;&lt;/article&gt;\n&#39;
     html += toc + &#39;\n&lt;article&gt;&#39;
     if typeDePage == &#34;post&#34; and famille != conf[&#39;footerLiens&#39;]:
         html += infos
@@ -294,18 +261,42 @@ li class active si post en cours</li>
     if typeDePage == &#34;post&#34; and famille != conf[&#39;footerLiens&#39;]:
         html += infos
     html += &#39;&lt;/article&gt;\n&#39;
-    html += &#39;&lt;footer&gt;&lt;/footer&gt;&#39; \
-            &#39;&lt;div id=&#34;finish&#34;&gt;&lt;p class=&#34;infos&#34;&gt;généré depuis &#39; \
-            &#39;&lt;a href=&#34;https://github.com/dev4use/marss&#34; class=&#34;trademark&#34;&gt;Marss &#39; \
-            f&#39;{version}&lt;/a&gt; &lt;/p&gt;&#39;
-    # html += &#39; #  BOF fonction imbriquee
-    html += footer + &#39;&lt;/div&gt;&#39;  # TODO: liens FOOTER conf
-    html += &#39;&lt;/body&gt;&lt;/html&gt;&#39;  # FIX-0004
+
+    html += temp.footer.format(version=version, footer=footer)
+
+    html += temp.finHtml
     return html</code></pre>
 </details>
 <div class="desc"><p>sortie html enrichie</p>
 <ul>
 <li>en plus du contenu, ajout du titre et des menus page et site</li>
+</ul></div>
+</dd>
+<dt id="marss.contenuMdVersHtml"><code class="name flex">
+<span>def <span class="ident">contenuMdVersHtml</span></span>(<span>md_text)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def contenuMdVersHtml(md_text):
+    &#34;&#34;&#34;transformer le md en html, et enrichir avec sommaire
+
+    - entrant : contenu markdown
+    - sortant : contenu html, table des matières
+    &#34;&#34;&#34;
+    md = markdown.Markdown(extensions=[&#39;toc&#39;, &#39;fenced_code&#39;, &#39;tables&#39;,
+                                       &#39;footnotes&#39;, &#39;pymdownx.tilde&#39;,
+                                       &#39;pymdownx.tasklist&#39;])  # Majuscule obligee FIX-0012
+    content = md.convert(md_text)
+    toc = md.toc
+    return content, toc</code></pre>
+</details>
+<div class="desc"><p>transformer le md en html, et enrichir avec sommaire</p>
+<ul>
+<li>entrant : contenu markdown</li>
+<li>sortant : contenu html, table des matières</li>
 </ul></div>
 </dd>
 <dt id="marss.creerFichierHtml"><code class="name flex">
@@ -808,6 +799,46 @@ PosixPath('/home/user/Documents/marss/Content/BUG-040-nom-categorie-dans-lien-po
 <li>TODO: taille échantillon en conf</li>
 </ul></div>
 </dd>
+<dt id="marss.menuAmontrer"><code class="name flex">
+<span>def <span class="ident">menuAmontrer</span></span>(<span>famille, menuVisible)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def menuAmontrer(famille, menuVisible):
+    &#34;&#34;&#34;menu à montrer ou non et de quel type
+
+    - entrant : visibilité du menu
+    - entrant : catégorie du post
+    &#34;&#34;&#34;
+    statusSite = &#34;&#34;
+    statusPage = &#34;&#34;
+
+    if menuVisible:
+        menuVisible = &#34;&#34;
+    else:  # que post
+        try:  # EVOL: menu-par-categorie
+            menuVisible = conf[&#39;familles&#39;][famille][&#39;menuVisible&#39;]
+        except KeyError:
+            menuVisible = conf[&#39;menuVisible&#39;]  # niveau general seul avant
+
+    if menuVisible == &#34;site&#34;:
+        statusSite = &#34;checked&#34;
+    elif menuVisible == &#34;page&#34;:
+        statusPage = &#34;checked&#34;
+    else:
+        pass
+
+    return statusSite, statusPage</code></pre>
+</details>
+<div class="desc"><p>menu à montrer ou non et de quel type</p>
+<ul>
+<li>entrant : visibilité du menu</li>
+<li>entrant : catégorie du post</li>
+</ul></div>
+</dd>
 <dt id="marss.nombreDeMots"><code class="name flex">
 <span>def <span class="ident">nombreDeMots</span></span>(<span>text)</span>
 </code></dt>
@@ -1114,6 +1145,7 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <li><code><a title="marss.afficherPostsDeCategorie" href="#marss.afficherPostsDeCategorie">afficherPostsDeCategorie</a></code></li>
 <li><code><a title="marss.aideLoggerFichier" href="#marss.aideLoggerFichier">aideLoggerFichier</a></code></li>
 <li><code><a title="marss.ajouterEtTransformerEnHtml" href="#marss.ajouterEtTransformerEnHtml">ajouterEtTransformerEnHtml</a></code></li>
+<li><code><a title="marss.contenuMdVersHtml" href="#marss.contenuMdVersHtml">contenuMdVersHtml</a></code></li>
 <li><code><a title="marss.creerFichierHtml" href="#marss.creerFichierHtml">creerFichierHtml</a></code></li>
 <li><code><a title="marss.creerLiensMenu" href="#marss.creerLiensMenu">creerLiensMenu</a></code></li>
 <li><code><a title="marss.creerReferentielPagesLiens" href="#marss.creerReferentielPagesLiens">creerReferentielPagesLiens</a></code></li>
@@ -1126,6 +1158,7 @@ nom la aussi aurait pu etre plus métier DDD</li>
 <li><code><a title="marss.lireLeMarkdown" href="#marss.lireLeMarkdown">lireLeMarkdown</a></code></li>
 <li><code><a title="marss.listerFichiersExtensionRepertoire" href="#marss.listerFichiersExtensionRepertoire">listerFichiersExtensionRepertoire</a></code></li>
 <li><code><a title="marss.listerNouveautes" href="#marss.listerNouveautes">listerNouveautes</a></code></li>
+<li><code><a title="marss.menuAmontrer" href="#marss.menuAmontrer">menuAmontrer</a></code></li>
 <li><code><a title="marss.nombreDeMots" href="#marss.nombreDeMots">nombreDeMots</a></code></li>
 <li><code><a title="marss.recreerDossierMediaDeplacerStyle" href="#marss.recreerDossierMediaDeplacerStyle">recreerDossierMediaDeplacerStyle</a></code></li>
 <li><code><a title="marss.recupererCmdLine" href="#marss.recupererCmdLine">recupererCmdLine</a></code></li>

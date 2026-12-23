@@ -1,0 +1,15 @@
+# MARSS (MAR-kdown S-imple web-S-ite)
+
+Ce site statique en markdown est généré par MARSS (l'outil) ( ≖‿ ≖ ).   
+Le traditionnel [README du projet MARSS](https://github.com/dev4use/marss) vous en dira plus.  
+
+## Les pages du site par catégorie
+
+Directement généré depuis :   
+
+1. le dossier **Content**
+1. avec des **fichiers markdown**
+1. qui contiennent en nom de catégorie **un préfixe du type PREF-**
+1. et éventuellement en contenu **une présentation de chaque billet** entre le titre de niveau 1 et le titre de niveau 2
+1. ainsi que des liens markdown vers des images contenues dans le dossier **Media**
+1. et un fichier de configuration qui comporte le titre long et le descriptif de chaque catégorie.

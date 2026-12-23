@@ -59,6 +59,7 @@ Pour vérifier la qualité de l'application, certains tests qualité sont lancé
 
 - Taille du code et proportions de commentaires.
 - Rapport de violation des normes de codage.
+- Complexité cyclomatique (objectif de ne pas être à C et +)
 - [Documentation du code source](Doc/marss.md).
 
 Pour lancer les analyses et rapports :
@@ -69,6 +70,7 @@ Pour lancer les analyses et rapports :
 pdoc --config sort_identifiers=True --force --html --output-dir Doc/ Code/marss.py \
 & pdoc --config sort_identifiers=True --force --output-dir=Doc/ Code/marss.py \
 & flake8 --max-line-length=121 --max-doc-length=99 --format=pylint --statistics --output-file=Doc/qualite-marss.txt Code/ \
+& python -m radon cc --min C --order SCORE Code/ > Doc/complexite-marss.txt \
 & pygount Code/marss.py --format=json | python -m json.tool > Doc/code-marss.json \
 & pygount Code/marss.py --format=summary --out=Doc/code-marss.txt \
 & pygount Code/marss.py  --format=cloc-xml --out=Doc/cloc.xml 
@@ -115,5 +117,13 @@ Il y a une volonté délibérée de maîtriser la croissance, surtout d'une vers
 | [fonctions](https://github.com/dev4use/marss/commits/main/Doc/fonctions.svg)| 18 | 25 | ... | 25 | 26 | 27 |
 | [tests](https://github.com/dev4use/marss/commits/main/Doc/testBadge.svg) | 32 | 34 | 37 | 38 | 40 | 41 |
 | [VALEUR](https://dev4use.github.io/PROJET-valorisation-application.html) |  |  |  | 205 | 221 | 221 |
+
+
+| évol. | 20261223 | |
+|--- | --- | --- |
+| [code](https://github.com/dev4use/marss/commits/main/Doc/code.svg) |  403 | |
+| [fonctions](https://github.com/dev4use/marss/commits/main/Doc/fonctions.svg)|  29 | |
+| [tests](https://github.com/dev4use/marss/commits/main/Doc/testBadge.svg) | 41 | |
+| [VALEUR](https://dev4use.github.io/PROJET-valorisation-application.html) |  244 |  |
 
 Pour retour d'expérience, sans volonté délibérée d'historiser, l'historique est assez difficile à reconstituer en recherchant chaque commit. Sûrement y-a-t-il moyen d'automatiser la récupération des données par script.
